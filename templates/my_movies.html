@@ -20,7 +20,8 @@
         <h2><a href="/movie/{{ movie.tmdb_id }}">{{ movie.title }}</a>
           <span class="poster-year">{{ movie.year }}</span></h2>
         <p class="stars">
-          {% if movie.stars %}Rated {{ movie.stars }}/5{% else %}Not rated yet{% endif %}
+          {% if movie.stars %}{{ "★" * movie.stars }}{{ "☆" * (5 - movie.stars) }}
+          {% else %}Not rated yet{% endif %}
         </p>
         {% if movie.review %}<p class="review">{{ movie.review }}</p>{% endif %}
         <div class="row-actions">
