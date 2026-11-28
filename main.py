@@ -1,6 +1,6 @@
 """Movie Tracker routes. Run: python -m uvicorn main:app --reload"""
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -27,6 +27,12 @@ def render(request, name, status_code=200, **context):
     return templates.TemplateResponse(
         request=request, name=name, context=context, status_code=status_code,
     )
+
+
+def load_movie(tmdb_id):
+    """Get a movie from our database if saved, otherwise from TMDb."""
+    return db.get_saved_movie(tmdb_id) or tmdb.get_movie(tmdb_id)
+
 
 @app.get("/")
 def index(request: Request):
@@ -77,4 +83,23 @@ def save(tmdb_id: int):
     """Save a movie then go to My Movies."""
     movie = tmdb.get_movie(tmdb_id)
     db.save_movie(movie)
+    return RedirectResponse("/my-movies", status_code=303)
+
+
+@app.post("/movies/{tmdb_id}/rate")
+def rate(request: Request, tmdb_id: int, stars: str = Form(""), review: str = Form("")):
+    """Rate a movie 1 to 5. Bad input re-shows the detail page with a message."""
+    movie = load_movie(tmdb_id)
+    try:
+        db.set_rating(tmdb_id, stars, review)
+    except ValueError as exc:
+        return render(request, "movie.html", status_code=400, movie=movie,
+                      saved=db.get_saved_movie(tmdb_id), message=str(exc))
+    return RedirectResponse("/my-movies", status_code=303)
+
+
+@app.post("/movies/{tmdb_id}/delete")
+def delete(tmdb_id: int):
+    """Remove a movie from the list."""
+    db.delete_movie(tmdb_id)
     return RedirectResponse("/my-movies", status_code=303)

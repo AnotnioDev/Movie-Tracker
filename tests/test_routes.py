@@ -55,3 +55,24 @@ def test_save_redirects_and_stores(client):
     assert response.status_code == 303
     assert response.headers["location"] == "/my-movies"
     assert db.get_saved_movie(348)["title"] == "Alien"
+
+
+def test_rate_rejects_7(client):
+    client.post("/movies/348/save")
+    response = client.post("/movies/348/rate", data={"stars": "7", "review": ""})
+    assert response.status_code == 400
+    assert "1 to 5" in response.text
+
+
+def test_rate_accepts_4(client):
+    client.post("/movies/348/save")
+    response = client.post("/movies/348/rate", data={"stars": "4", "review": "Tense"},
+                           follow_redirects=False)
+    assert response.status_code == 303
+    assert db.get_saved_movie(348)["stars"] == 4
+
+
+def test_delete_empties_list(client):
+    client.post("/movies/348/save")
+    client.post("/movies/348/delete")
+    assert db.get_saved_movies() == []

@@ -61,3 +61,24 @@ def get_saved_movie(tmdb_id):
             (tmdb_id,),
         ).fetchone()
     return dict(row) if row else None
+
+
+def set_rating(tmdb_id, stars, review):
+    """Store a 1 to 5 star rating. Raises ValueError for anything else."""
+    try:
+        stars = int(stars)
+    except (TypeError, ValueError):
+        raise ValueError("Stars must be a whole number from 1 to 5.")
+    if not 1 <= stars <= 5:
+        raise ValueError("Stars must be from 1 to 5.")
+    with connection() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO ratings (tmdb_id, stars, review) VALUES (?, ?, ?)",
+            (tmdb_id, stars, (review or "").strip()),
+        )
+
+
+def delete_movie(tmdb_id):
+    """Remove a movie. Its rating goes too (ON DELETE CASCADE)."""
+    with connection() as conn:
+        conn.execute("DELETE FROM movies WHERE tmdb_id = ?", (tmdb_id,))

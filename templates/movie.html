@@ -18,13 +18,34 @@
     {% endif %}
     {% if movie.runtime %}<p>{{ movie.runtime }} minutes</p>{% endif %}
     <p>{{ movie.overview or "No overview available." }}</p>
+    {% if message %}<p class="message error">{{ message }}</p>{% endif %}
+
     {% if saved %}
-      <p class="message">Saved to your list as <strong>{{ saved.status }}</strong>.</p>
+      <p class="message">Saved to your list as <strong>{{ saved.status }}</strong>.
+        {% if saved.stars %}You rated it {{ saved.stars }}/5.{% endif %}
+      </p>
     {% else %}
       <form action="/movies/{{ movie.tmdb_id }}/save" method="post">
         <button type="submit">Save to My Movies</button>
       </form>
     {% endif %}
+
+    <form action="/movies/{{ movie.tmdb_id }}/rate" method="post" class="rate-form">
+      <fieldset>
+        <legend>Rate this movie</legend>
+        <div class="star-rating">
+          {% for n in [5, 4, 3, 2, 1] %}
+            <input type="radio" id="star{{ n }}" name="stars" value="{{ n }}"
+                   {% if saved and saved.stars == n %}checked{% endif %}>
+            <label for="star{{ n }}" title="{{ n }} stars">★</label>
+          {% endfor %}
+        </div>
+        <label for="review">Short review (optional)</label>
+        <textarea id="review" name="review" rows="3">{{
+          saved.review if saved and saved.review else "" }}</textarea>
+        <button type="submit">Save rating</button>
+      </fieldset>
+    </form>
   </div>
 </article>
 {% endblock %}

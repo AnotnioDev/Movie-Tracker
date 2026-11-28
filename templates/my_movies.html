@@ -19,7 +19,16 @@
       <div class="movie-row-body">
         <h2><a href="/movie/{{ movie.tmdb_id }}">{{ movie.title }}</a>
           <span class="poster-year">{{ movie.year }}</span></h2>
-        <p class="stars">Not rated yet</p>
+        <p class="stars">
+          {% if movie.stars %}Rated {{ movie.stars }}/5{% else %}Not rated yet{% endif %}
+        </p>
+        {% if movie.review %}<p class="review">{{ movie.review }}</p>{% endif %}
+        <div class="row-actions">
+          <form action="/movies/{{ movie.tmdb_id }}/delete" method="post"
+                onsubmit="return confirm('Remove {{ movie.title }} from your list?');">
+            <button type="submit" class="danger">Delete</button>
+          </form>
+        </div>
       </div>
     </li>
   {% endfor %}
