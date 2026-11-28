@@ -1,0 +1,54 @@
+{
+  "movies": [
+    {
+      "id": 348,
+      "title": "Alien",
+      "release_date": "1979-05-25",
+      "overview": "A spacecraft crew encounters an alien life form.",
+      "poster_path": null,
+      "genres": [
+        {
+          "id": 27,
+          "name": "Horror"
+        },
+        {
+          "id": 878,
+          "name": "Science Fiction"
+        }
+      ],
+      "runtime": 117
+    },
+    {
+      "id": 679,
+      "title": "Aliens",
+      "release_date": "1986-07-18",
+      "overview": "A rescue mission returns to a distant colony.",
+      "poster_path": null,
+      "genres": [
+        {
+          "id": 28,
+          "name": "Action"
+        },
+        {
+          "id": 878,
+          "name": "Science Fiction"
+        }
+      ],
+      "runtime": 137
+    },
+    {
+      "id": 573,
+      "title": "Moon",
+      "release_date": "2009-06-12",
+      "overview": "An isolated lunar worker questions his situation.",
+      "poster_path": null,
+      "genres": [
+        {
+          "id": 878,
+          "name": "Science Fiction"
+        }
+      ],
+      "runtime": 97
+    }
+  ]
+}

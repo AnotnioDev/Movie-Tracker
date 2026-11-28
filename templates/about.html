@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}About | Movie Tracker{% endblock %}
+{% block content %}
+<h1>About this project</h1>
+<p>This application is a learning project. Search, saved movies and other
+   features are introduced in stages.</p>
+<h2>Movie data</h2>
+{% if data_mode == 'demo' %}
+  <p>Demo mode uses a fixed local sample of three films with short teaching
+     descriptions. It does not contact TMDb or check an API credential.</p>
+{% else %}
+  <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  <p><a href="https://www.themoviedb.org/">The Movie Database</a></p>
+  <img class="tmdb-logo" src="/static/tmdb-logo.svg" alt="TMDB">
+{% endif %}
+<h2>Your data</h2>
+<p>Later lessons save your movie choices in a local SQLite database. This
+   starter has no accounts, public sharing or recommendation service.</p>
+{% endblock %}
