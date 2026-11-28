@@ -1,6 +1,7 @@
 """Movie Tracker routes. Run: python -m uvicorn main:app --reload"""
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -55,10 +56,25 @@ def movie_detail(request: Request, tmdb_id: int):
         if exc.status == 404:
             return render(request, "404.html", status_code=404)
         return render(request, "search.html", status_code=503, query="", results=[], error=str(exc))
-    return render(request, "movie.html", movie=movie, saved=None, message=None)
+    saved = db.get_saved_movie(tmdb_id)
+    return render(request, "movie.html", movie=movie, saved=saved, message=None)
 
 
 @app.exception_handler(404)
 def not_found(request: Request, exc):
     """Friendly page for unknown URLs."""
     return render(request, "404.html", status_code=404)
+
+
+@app.get("/my-movies")
+def my_movies(request: Request):
+    """The saved list."""
+    return render(request, "my_movies.html", movies=db.get_saved_movies())
+
+
+@app.post("/movies/{tmdb_id}/save")
+def save(tmdb_id: int):
+    """Save a movie then go to My Movies."""
+    movie = tmdb.get_movie(tmdb_id)
+    db.save_movie(movie)
+    return RedirectResponse("/my-movies", status_code=303)

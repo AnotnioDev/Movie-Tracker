@@ -18,6 +18,13 @@
     {% endif %}
     {% if movie.runtime %}<p>{{ movie.runtime }} minutes</p>{% endif %}
     <p>{{ movie.overview or "No overview available." }}</p>
+    {% if saved %}
+      <p class="message">Saved to your list as <strong>{{ saved.status }}</strong>.</p>
+    {% else %}
+      <form action="/movies/{{ movie.tmdb_id }}/save" method="post">
+        <button type="submit">Save to My Movies</button>
+      </form>
+    {% endif %}
   </div>
 </article>
 {% endblock %}

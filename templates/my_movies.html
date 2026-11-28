@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Movies | Movie Tracker{% endblock %}
+{% block content %}
+<h1>My Movies</h1>
+{% if not movies %}
+  <p class="message">Nothing here yet.
+    <a href="/search">Search</a> for a movie and save it.</p>
+{% endif %}
+<ul class="movie-list">
+  {% for movie in movies %}
+    <li class="movie-row">
+      <a href="/movie/{{ movie.tmdb_id }}" class="movie-row-poster">
+        {% if movie.poster_url %}
+          <img src="{{ movie.poster_url }}" alt="Poster for {{ movie.title }}">
+        {% else %}
+          <div class="poster-placeholder">No poster</div>
+        {% endif %}
+      </a>
+      <div class="movie-row-body">
+        <h2><a href="/movie/{{ movie.tmdb_id }}">{{ movie.title }}</a>
+          <span class="poster-year">{{ movie.year }}</span></h2>
+        <p class="stars">Not rated yet</p>
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

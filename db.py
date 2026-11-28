@@ -24,3 +24,40 @@ def init_db():
     """Create missing tables. This is not a migration system."""
     with connection() as conn:
         conn.executescript((BASE_DIR / "schema.sql").read_text(encoding="utf-8"))
+
+
+def _rows(cursor):
+    """Convert sqlite3.Row objects into plain dicts for templates and JSON."""
+    return [dict(row) for row in cursor.fetchall()]
+
+
+def save_movie(movie: dict):
+    """Save a movie to the watchlist. Saving twice is harmless (OR IGNORE)."""
+    with connection() as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO movies (tmdb_id, title, year, overview, poster_url) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (movie["tmdb_id"], movie["title"], movie.get("year", ""),
+             movie.get("overview", ""), movie.get("poster_url")),
+        )
+
+
+def get_saved_movies():
+    """List saved movies with their rating (if any), A to Z by title."""
+    with connection() as conn:
+        return _rows(conn.execute(
+            "SELECT m.*, r.stars, r.review FROM movies m "
+            "LEFT JOIN ratings r ON r.tmdb_id = m.tmdb_id "
+            "ORDER BY m.title COLLATE NOCASE"
+        ))
+
+
+def get_saved_movie(tmdb_id):
+    """Return one saved movie (with rating) as a dict, or None if not saved."""
+    with connection() as conn:
+        row = conn.execute(
+            "SELECT m.*, r.stars, r.review FROM movies m "
+            "LEFT JOIN ratings r ON r.tmdb_id = m.tmdb_id WHERE m.tmdb_id = ?",
+            (tmdb_id,),
+        ).fetchone()
+    return dict(row) if row else None

@@ -1,3 +1,4 @@
+import db
 import tmdb
 from tmdb import TmdbError
 
@@ -47,3 +48,10 @@ def test_movie_service_failure_503(client, monkeypatch):
 
 def test_movie_id_must_be_integer(client):
     assert client.get("/movie/abc").status_code == 422
+
+
+def test_save_redirects_and_stores(client):
+    response = client.post("/movies/348/save", follow_redirects=False)
+    assert response.status_code == 303
+    assert response.headers["location"] == "/my-movies"
+    assert db.get_saved_movie(348)["title"] == "Alien"
