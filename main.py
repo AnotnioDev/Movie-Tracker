@@ -33,11 +33,13 @@ def index(request: Request):
 
 @app.get("/search")
 def search(request: Request, q: str = ""):
-    """P3 connects this route to the search helper completed in P2."""
-    return render(
-        request, "search.html", query=q.strip(), results=[], error=None,
-        search_pending=True,
-    )
+    """Search TMDb. A TMDb problem is shown on the page, not as a crash."""
+    results, error = [], None
+    try:
+        results = tmdb.search_movies(q)
+    except TmdbError as exc:
+        error = str(exc)
+    return render(request, "search.html", query=q.strip(), results=results, error=error)
 
 @app.get("/about")
 def about(request: Request):
