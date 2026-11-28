@@ -16,3 +16,34 @@ def test_search_tmdb_error_is_shown_not_500(client, monkeypatch):
     response = client.get("/search?q=alien")
     assert response.status_code == 200
     assert "could not be reached" in response.text
+
+
+def test_movie_detail(client):
+    response = client.get("/movie/348")
+    assert response.status_code == 200
+    assert "Horror" in response.text
+
+
+def test_unknown_movie_404(client):
+    response = client.get("/movie/999999")
+    assert response.status_code == 404
+    assert "not found" in response.text.lower()
+
+
+def test_unknown_url_404_page(client):
+    response = client.get("/no-such-page")
+    assert response.status_code == 404
+    assert "Page not found" in response.text
+
+
+def test_movie_service_failure_503(client, monkeypatch):
+    def fail(*args, **kwargs):
+        raise TmdbError("The movie service could not be reached.")
+    monkeypatch.setattr(tmdb, "_get", fail)
+    response = client.get("/movie/348")
+    assert response.status_code == 503
+    assert "could not be reached" in response.text
+
+
+def test_movie_id_must_be_integer(client):
+    assert client.get("/movie/abc").status_code == 422

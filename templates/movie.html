@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} | Movie Tracker{% endblock %}
+{% block content %}
+<article class="movie-detail">
+  <div class="movie-poster">
+    {% if movie.poster_url %}
+      <img src="{{ movie.poster_url }}" alt="Poster for {{ movie.title }}">
+    {% else %}
+      <div class="poster-placeholder">No poster</div>
+    {% endif %}
+  </div>
+  <div class="movie-info">
+    <h1>{{ movie.title }} <span class="poster-year">{{ movie.year }}</span></h1>
+    {% if movie.genres %}
+      <p class="genres">
+        {% for g in movie.genres %}<span class="tag">{{ g.name }}</span>{% endfor %}
+      </p>
+    {% endif %}
+    {% if movie.runtime %}<p>{{ movie.runtime }} minutes</p>{% endif %}
+    <p>{{ movie.overview or "No overview available." }}</p>
+  </div>
+</article>
+{% endblock %}

@@ -44,3 +44,21 @@ def search(request: Request, q: str = ""):
 @app.get("/about")
 def about(request: Request):
     return render(request, "about.html")
+
+
+@app.get("/movie/{tmdb_id}")
+def movie_detail(request: Request, tmdb_id: int):
+    """Detail page for one movie. A wrong id gives the 404 page."""
+    try:
+        movie = tmdb.get_movie(tmdb_id)
+    except TmdbError as exc:
+        if exc.status == 404:
+            return render(request, "404.html", status_code=404)
+        return render(request, "search.html", status_code=503, query="", results=[], error=str(exc))
+    return render(request, "movie.html", movie=movie, saved=None, message=None)
+
+
+@app.exception_handler(404)
+def not_found(request: Request, exc):
+    """Friendly page for unknown URLs."""
+    return render(request, "404.html", status_code=404)
