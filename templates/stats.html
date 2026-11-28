@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Stats | Movie Tracker{% endblock %}
+{% block content %}
+<h1>Stats</h1>
+
+<div class="stat-cards">
+  <div class="stat-card"><span class="stat-number">{{ summary.count }}</span> saved</div>
+  <div class="stat-card"><span class="stat-number">{{ summary.watched or 0 }}</span>
+    watched</div>
+  <div class="stat-card"><span class="stat-number">{{ summary.rated }}</span> rated</div>
+  <div class="stat-card"><span class="stat-number">{{ summary.average
+    if summary.average is not none else "-" }}</span> average stars</div>
+</div>
+
+<h2>Top rated</h2>
+{% if top %}
+<table>
+  <thead><tr><th>Title</th><th>Year</th><th>Stars</th></tr></thead>
+  <tbody>
+    {% for m in top %}
+      <tr><td><a href="/movie/{{ m.tmdb_id }}">{{ m.title }}</a></td><td>{{ m.year }}</td>
+          <td class="stars">{{ "★" * m.stars }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="message">Rate some movies to see your top picks.</p>{% endif %}
+
+<h2>By year</h2>
+{% if by_year %}
+<table>
+  <thead><tr><th>Year</th><th>Movies</th><th>Average stars</th></tr></thead>
+  <tbody>
+    {% for row in by_year %}
+      <tr><td>{{ row.year or "Unknown" }}</td><td>{{ row.count }}</td>
+          <td>{{ row.average if row.average is not none else "-" }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="message">Save some movies first.</p>{% endif %}
+
+{# P11: the by-genre table goes here #}
+{% endblock %}

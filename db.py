@@ -82,3 +82,36 @@ def delete_movie(tmdb_id):
     """Remove a movie. Its rating goes too (ON DELETE CASCADE)."""
     with connection() as conn:
         conn.execute("DELETE FROM movies WHERE tmdb_id = ?", (tmdb_id,))
+
+
+def stats_summary():
+    """Headline numbers: how many saved, watched, rated, and the average stars."""
+    with connection() as conn:
+        row = conn.execute(
+            "SELECT COUNT(m.tmdb_id) AS count, "
+            "SUM(CASE WHEN m.status = 'watched' THEN 1 ELSE 0 END) AS watched, "
+            "COUNT(r.stars) AS rated, ROUND(AVG(r.stars), 1) AS average "
+            "FROM movies m LEFT JOIN ratings r ON r.tmdb_id = m.tmdb_id"
+        ).fetchone()
+    return dict(row)
+
+
+def stats_by_year():
+    """How many movies were saved from each release year."""
+    with connection() as conn:
+        return _rows(conn.execute(
+            "SELECT m.year, COUNT(*) AS count, ROUND(AVG(r.stars), 1) AS average "
+            "FROM movies m LEFT JOIN ratings r ON r.tmdb_id = m.tmdb_id "
+            "GROUP BY m.year ORDER BY m.year DESC"
+        ))
+
+
+def top_rated(limit=5):
+    """The highest rated movies, best first."""
+    with connection() as conn:
+        return _rows(conn.execute(
+            "SELECT m.tmdb_id, m.title, m.year, m.poster_url, r.stars, r.review "
+            "FROM movies m JOIN ratings r ON r.tmdb_id = m.tmdb_id "
+            "ORDER BY r.stars DESC, r.rated_at DESC LIMIT ?",
+            (limit,),
+        ))

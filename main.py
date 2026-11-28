@@ -104,3 +104,10 @@ def delete(tmdb_id: int):
     """Remove a movie from the list."""
     db.delete_movie(tmdb_id)
     return RedirectResponse("/my-movies", status_code=303)
+
+
+@app.get("/stats")
+def stats(request: Request):
+    """Summary numbers plus two breakdown tables."""
+    return render(request, "stats.html", summary=db.stats_summary(),
+                  by_year=db.stats_by_year(), top=db.top_rated())
