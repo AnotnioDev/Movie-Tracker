@@ -155,7 +155,19 @@ def search_movies(query: str) -> list[dict]:
     Let TmdbError propagate so a caller can distinguish service failure.
     _get validates the upstream structure before returning it.
     """
-    raise NotImplementedError("P2: implement search_movies using the booklet.")
+    if not query or not query.strip():
+        return []
+    data = _get("/search/movie", query=query.strip(), include_adult=False)
+    movies = []
+    for item in data.get("results", []):
+        movies.append({
+            "tmdb_id": item["id"],
+            "title": item.get("title", ""),
+            "year": _year(item.get("release_date")),
+            "overview": item.get("overview") or "",
+            "poster_url": poster_url(item.get("poster_path")),
+        })
+    return movies
 
 def get_movie(tmdb_id: int) -> dict:
     """Supplied for P4. Return summary fields, genres and runtime."""
