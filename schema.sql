@@ -17,3 +17,12 @@ CREATE TABLE IF NOT EXISTS ratings (
     review TEXT,
     rated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS genres (
+    id   INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS movie_genres (
+    tmdb_id INTEGER REFERENCES movies(tmdb_id) ON DELETE CASCADE,
+    genre_id INTEGER REFERENCES genres(id),
+    PRIMARY KEY (tmdb_id, genre_id)
+);

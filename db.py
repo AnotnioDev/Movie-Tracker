@@ -136,3 +136,24 @@ def set_status(tmdb_id, status):
         raise ValueError("Status must be 'watchlist' or 'watched'.")
     with connection() as conn:
         conn.execute("UPDATE movies SET status = ? WHERE tmdb_id = ?", (status, tmdb_id))
+
+
+def save_genres(tmdb_id, genres):
+    """Record the genres for a movie. genres is a list of {id, name}."""
+    with connection() as conn:
+        for genre in genres:
+            conn.execute("INSERT OR IGNORE INTO genres (id, name) VALUES (?, ?)",
+                         (genre["id"], genre["name"]))
+            conn.execute("INSERT OR IGNORE INTO movie_genres (tmdb_id, genre_id) "
+                         "VALUES (?, ?)", (tmdb_id, genre["id"]))
+
+
+def stats_by_genre():
+    """Count of saved movies per genre. Joins three tables."""
+    with connection() as conn:
+        return _rows(conn.execute(
+            "SELECT g.name, COUNT(*) AS count FROM genres g "
+            "JOIN movie_genres mg ON mg.genre_id = g.id "
+            "JOIN movies m ON m.tmdb_id = mg.tmdb_id "
+            "GROUP BY g.name ORDER BY count DESC, g.name"
+        ))

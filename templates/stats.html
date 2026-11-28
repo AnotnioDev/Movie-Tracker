@@ -38,5 +38,15 @@
 </table>
 {% else %}<p class="message">Save some movies first.</p>{% endif %}
 
-{# P11: the by-genre table goes here #}
+<h2>By genre</h2>
+{% if by_genre %}
+<table>
+  <thead><tr><th>Genre</th><th>Movies</th></tr></thead>
+  <tbody>
+    {% for row in by_genre %}
+      <tr><td>{{ row.name }}</td><td>{{ row.count }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="message">Genres appear once you have saved a movie.</p>{% endif %}
 {% endblock %}

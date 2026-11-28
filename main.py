@@ -81,9 +81,10 @@ def my_movies(request: Request, status: str = "", sort: str = "title"):
 
 @app.post("/movies/{tmdb_id}/save")
 def save(tmdb_id: int):
-    """Save a movie then go to My Movies."""
+    """Save a movie (and its genres) then go to My Movies."""
     movie = tmdb.get_movie(tmdb_id)
     db.save_movie(movie)
+    db.save_genres(tmdb_id, movie["genres"])
     return RedirectResponse("/my-movies", status_code=303)
 
 
@@ -109,9 +110,10 @@ def delete(tmdb_id: int):
 
 @app.get("/stats")
 def stats(request: Request):
-    """Summary numbers plus two breakdown tables."""
+    """Summary numbers plus three breakdown tables."""
     return render(request, "stats.html", summary=db.stats_summary(),
-                  by_year=db.stats_by_year(), top=db.top_rated())
+                  by_year=db.stats_by_year(), top=db.top_rated(),
+                  by_genre=db.stats_by_genre())
 
 
 @app.post("/movies/{tmdb_id}/status")
