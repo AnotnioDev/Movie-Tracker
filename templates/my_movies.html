@@ -2,6 +2,25 @@
 {% block title %}My Movies | Movie Tracker{% endblock %}
 {% block content %}
 <h1>My Movies</h1>
+<form action="/my-movies" method="get" class="filter-form">
+  <label for="status">Show</label>
+  <select id="status" name="status">
+    <option value="" {% if not status %}selected{% endif %}>All</option>
+    <option value="watchlist"
+      {% if status == "watchlist" %}selected{% endif %}>Watchlist</option>
+    <option value="watched"
+      {% if status == "watched" %}selected{% endif %}>Watched</option>
+  </select>
+  <label for="sort">Sort by</label>
+  <select id="sort" name="sort">
+    <option value="title" {% if sort == "title" %}selected{% endif %}>Title</option>
+    <option value="year" {% if sort == "year" %}selected{% endif %}>Year</option>
+    <option value="rating" {% if sort == "rating" %}selected{% endif %}>Rating</option>
+    <option value="saved"
+      {% if sort == "saved" %}selected{% endif %}>Recently saved</option>
+  </select>
+  <button type="submit">Apply</button>
+</form>
 {% if not movies %}
   <p class="message">Nothing here yet.
     <a href="/search">Search</a> for a movie and save it.</p>
@@ -25,6 +44,15 @@
         </p>
         {% if movie.review %}<p class="review">{{ movie.review }}</p>{% endif %}
         <div class="row-actions">
+          <form action="/movies/{{ movie.tmdb_id }}/status" method="post">
+            {% if movie.status == "watched" %}
+              <input type="hidden" name="status" value="watchlist">
+              <button type="submit" class="secondary">Move to watchlist</button>
+            {% else %}
+              <input type="hidden" name="status" value="watched">
+              <button type="submit" class="secondary">Mark as watched</button>
+            {% endif %}
+          </form>
           <form action="/movies/{{ movie.tmdb_id }}/delete" method="post"
                 onsubmit="return confirm('Remove {{ movie.title }} from your list?');">
             <button type="submit" class="danger">Delete</button>

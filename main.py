@@ -73,9 +73,10 @@ def not_found(request: Request, exc):
 
 
 @app.get("/my-movies")
-def my_movies(request: Request):
-    """The saved list."""
-    return render(request, "my_movies.html", movies=db.get_saved_movies())
+def my_movies(request: Request, status: str = "", sort: str = "title"):
+    """The saved list, with optional status filter and sort order."""
+    movies = db.get_saved_movies(status=status or None, sort=sort)
+    return render(request, "my_movies.html", movies=movies, status=status, sort=sort)
 
 
 @app.post("/movies/{tmdb_id}/save")
@@ -111,3 +112,10 @@ def stats(request: Request):
     """Summary numbers plus two breakdown tables."""
     return render(request, "stats.html", summary=db.stats_summary(),
                   by_year=db.stats_by_year(), top=db.top_rated())
+
+
+@app.post("/movies/{tmdb_id}/status")
+def set_status(tmdb_id: int, status: str = Form("")):
+    """Switch between watchlist and watched."""
+    db.set_status(tmdb_id, status)
+    return RedirectResponse("/my-movies", status_code=303)

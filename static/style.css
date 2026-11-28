@@ -69,6 +69,10 @@ fieldset { border: 1px solid var(--line); padding: 1rem; }
 .movie-row-body p { margin: .2rem 0; }
 .row-actions { display: flex; gap: .5rem; margin-top: .5rem; }
 button.danger { background: var(--error); }
+button.secondary { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+button.secondary:hover { background: var(--pale); }
+.filter-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 1rem 0 1.5rem; }
+.filter-form label { margin: 0; }
 button.danger:hover { background: #7a090d; }
 .rate-form { margin-top: 1.5rem; }
 .rate-form textarea { display: block; width: 100%; margin-bottom: .8rem; }

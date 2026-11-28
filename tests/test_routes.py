@@ -76,3 +76,12 @@ def test_delete_empties_list(client):
     client.post("/movies/348/save")
     client.post("/movies/348/delete")
     assert db.get_saved_movies() == []
+
+
+def test_status_delete_and_my_movies(client):
+    client.post("/movies/348/save")
+    client.post("/movies/348/status", data={"status": "watched"})
+    assert "watched" in client.get("/my-movies?status=watched&sort=year").text
+    assert db.get_saved_movies(status="watchlist") == []
+    client.post("/movies/348/delete")
+    assert db.get_saved_movies() == []
