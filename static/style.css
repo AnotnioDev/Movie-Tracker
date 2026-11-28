@@ -42,6 +42,7 @@ button:hover { background: var(--blue); }
   display: grid; place-items: center; padding: .5rem; text-align: center; }
 .poster-title { padding: .65rem .65rem 0; font-weight: 600; }
 .poster-year { padding: 0 .65rem .65rem; color: var(--muted); }
+.reason { padding: 0 .65rem .65rem; margin: 0; font-size: .95rem; }
 .movie-detail { display: grid; grid-template-columns: 230px 1fr; gap: 1.5rem; max-width: 60rem; }
 .movie-detail img, .movie-poster img { display: block; width: 230px; max-width: 100%; height: auto; }
 .site-footer { max-width: 980px; margin: 0 auto; padding: 1rem 1.25rem;

@@ -7,6 +7,7 @@ from fastapi.templating import Jinja2Templates
 
 from settings import BASE_DIR, data_mode
 import db
+import recommend
 import tmdb
 from tmdb import TmdbError
 
@@ -121,3 +122,40 @@ def set_status(tmdb_id: int, status: str = Form("")):
     """Switch between watchlist and watched."""
     db.set_status(tmdb_id, status)
     return RedirectResponse("/my-movies", status_code=303)
+
+
+@app.get("/recommend")
+def recommend_page(request: Request):
+    """Show the cached recommendations (empty until Refresh is pressed)."""
+    return render(request, "recommend.html", recs=db.get_cached_recommendations(),
+                  error=None)
+
+
+def add_poster(rec):
+    """Look a recommended title up on TMDb so we can show its poster."""
+    rec.setdefault("tmdb_id", None)
+    rec.setdefault("poster_url", None)
+    try:
+        matches = tmdb.search_movies(rec["title"])
+    except TmdbError:
+        return rec
+    if matches:
+        rec["tmdb_id"] = matches[0]["tmdb_id"]
+        rec["poster_url"] = matches[0]["poster_url"]
+    return rec
+
+
+@app.post("/recommend/refresh")
+def recommend_refresh(request: Request):
+    """Ask OpenAI for new recommendations and cache them."""
+    rated = db.get_rated_movies()
+    if not rated:
+        return render(request, "recommend.html", recs=[],
+                      error="Rate a few movies first so we know what you like.")
+    try:
+        recs = recommend.get_recommendations(rated)
+    except recommend.RecommendError as exc:
+        return render(request, "recommend.html", recs=db.get_cached_recommendations(),
+                      error=str(exc))
+    db.cache_recommendations([add_poster(rec) for rec in recs])
+    return RedirectResponse("/recommend", status_code=303)

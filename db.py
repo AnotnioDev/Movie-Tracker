@@ -157,3 +157,35 @@ def stats_by_genre():
             "JOIN movies m ON m.tmdb_id = mg.tmdb_id "
             "GROUP BY g.name ORDER BY count DESC, g.name"
         ))
+
+
+def get_rated_movies():
+    """Movies that have a rating: the input for the recommender."""
+    with connection() as conn:
+        return _rows(conn.execute(
+            "SELECT m.title, m.year, r.stars, r.review FROM movies m "
+            "JOIN ratings r ON r.tmdb_id = m.tmdb_id ORDER BY r.stars DESC"
+        ))
+
+
+def cache_recommendations(rows):
+    """Replace the stored recommendations with a fresh set.
+
+    Each row is a dict with title, reason, tmdb_id, poster_url. We keep a
+    copy so the Recommend page loads instantly and does not cost an
+    OpenAI call every visit.
+    """
+    with connection() as conn:
+        conn.execute("DELETE FROM recommendations")
+        conn.executemany(
+            "INSERT INTO recommendations (title, reason, tmdb_id, poster_url) "
+            "VALUES (?, ?, ?, ?)",
+            [(r["title"], r.get("reason", ""), r.get("tmdb_id"), r.get("poster_url"))
+             for r in rows],
+        )
+
+
+def get_cached_recommendations():
+    """Return the last saved recommendations (may be an empty list)."""
+    with connection() as conn:
+        return _rows(conn.execute("SELECT * FROM recommendations ORDER BY id"))

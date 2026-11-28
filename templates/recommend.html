@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Recommend | Movie Tracker{% endblock %}
+{% block content %}
+<h1>Recommendations</h1>
+<p>Based on the movies you have rated. Press refresh to ask the AI for a new set.</p>
+
+<form action="/recommend/refresh" method="post">
+  <button type="submit">Refresh recommendations</button>
+</form>
+
+{% if error %}<p class="message error">{{ error }}</p>{% endif %}
+{% if not recs and not error %}
+  <p class="message">No recommendations yet.</p>
+{% endif %}
+
+<div class="poster-grid">
+  {% for rec in recs %}
+    <div class="poster-card">
+      {% if rec.tmdb_id %}<a href="/movie/{{ rec.tmdb_id }}">{% endif %}
+        {% if rec.poster_url %}
+          <img src="{{ rec.poster_url }}" alt="Poster for {{ rec.title }}">
+        {% else %}
+          <div class="poster-placeholder">No poster</div>
+        {% endif %}
+        <span class="poster-title">{{ rec.title }}</span>
+      {% if rec.tmdb_id %}</a>{% endif %}
+      <p class="reason">{{ rec.reason }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
