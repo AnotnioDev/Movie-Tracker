@@ -189,3 +189,14 @@ def get_cached_recommendations():
     """Return the last saved recommendations (may be an empty list)."""
     with connection() as conn:
         return _rows(conn.execute("SELECT * FROM recommendations ORDER BY id"))
+
+
+def get_movie_genres(tmdb_id):
+    """The genres stored for one saved movie, A to Z."""
+    with connection() as conn:
+        return _rows(conn.execute(
+            "SELECT g.id, g.name FROM genres g "
+            "JOIN movie_genres mg ON mg.genre_id = g.id "
+            "WHERE mg.tmdb_id = ? ORDER BY g.name",
+            (tmdb_id,),
+        ))

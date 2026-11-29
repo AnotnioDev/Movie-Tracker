@@ -132,3 +132,18 @@ def test_rate_rejects_abc_and_nothing(client):
         assert response.status_code == 400
         assert "whole number" in response.text
     assert db.get_saved_movie(348)["stars"] is None
+
+
+def test_saved_movie_page_uses_database_not_tmdb(client, monkeypatch):
+    client.post("/movies/348/save")
+    def unexpected(*args, **kwargs):
+        raise AssertionError("A saved movie's page must not call TMDb")
+    monkeypatch.setattr(tmdb, "_get", unexpected)
+    response = client.get("/movie/348")
+    assert response.status_code == 200
+    assert "Alien" in response.text and "Horror" in response.text
+
+
+def test_rating_an_unsaved_movie_stores_its_genres(client):
+    client.post("/movies/679/rate", data={"stars": "4"})
+    assert {g["name"] for g in db.get_movie_genres(679)} == {"Action", "Science Fiction"}
