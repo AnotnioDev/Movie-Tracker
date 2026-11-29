@@ -12,13 +12,18 @@ def test_search_shows_results(client):
     assert 'href="/movie/348"' in response.text
 
 
+class FakeResponse:
+    def __init__(self, status):
+        self.status_code = status
+
+
 def test_search_tmdb_error_is_shown_not_500(client, monkeypatch):
-    def fail(*args, **kwargs):
-        raise TmdbError("The movie service could not be reached.")
-    monkeypatch.setattr(tmdb, "_get", fail)
+    monkeypatch.setenv("TMDB_MODE", "live")
+    monkeypatch.setenv("TMDB_API_KEY", "bad-key")
+    monkeypatch.setattr(tmdb.requests, "get", lambda *args, **kwargs: FakeResponse(401))
     response = client.get("/search?q=alien")
     assert response.status_code == 200
-    assert "could not be reached" in response.text
+    assert "rejected the credential" in response.text
 
 
 def test_movie_detail(client):
@@ -104,3 +109,26 @@ def test_recommend_flow(client, monkeypatch):
     page = client.get("/recommend")
     assert "Moon" in page.text and "Quiet, clever" in page.text
     assert len(db.get_cached_recommendations()) == 5
+
+
+def test_rate_boundaries(client):
+    client.post("/movies/348/save")
+    for good in ("1", "5"):
+        response = client.post("/movies/348/rate", data={"stars": good, "review": ""},
+                               follow_redirects=False)
+        assert response.status_code == 303
+        assert db.get_saved_movie(348)["stars"] == int(good)
+    for bad in ("0", "6"):
+        response = client.post("/movies/348/rate", data={"stars": bad, "review": ""})
+        assert response.status_code == 400
+        assert "1 to 5" in response.text
+    assert db.get_saved_movie(348)["stars"] == 5
+
+
+def test_rate_rejects_abc_and_nothing(client):
+    client.post("/movies/348/save")
+    for bad in ("abc", ""):
+        response = client.post("/movies/348/rate", data={"stars": bad, "review": ""})
+        assert response.status_code == 400
+        assert "whole number" in response.text
+    assert db.get_saved_movie(348)["stars"] is None

@@ -45,3 +45,17 @@ def test_stats_and_genres():
     assert db.top_rated(1)[0]["title"] == "Alien"
     assert db.stats_by_year()[0]["year"] == "1986"
     assert db.stats_by_genre()[0] == {"name": "Horror", "count": 2}
+
+
+def test_status_and_delete_cascade():
+    db.init_db()
+    db.save_movie(ALIEN)
+    db.set_status(348, "watched")
+    assert db.get_saved_movie(348)["status"] == "watched"
+    with pytest.raises(ValueError):
+        db.set_status(348, "maybe")
+    db.set_rating(348, 5, "")
+    db.delete_movie(348)
+    assert db.get_saved_movie(348) is None
+    with db.connection() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM ratings").fetchone()[0] == 0
