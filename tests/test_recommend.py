@@ -13,7 +13,8 @@ def test_parse_clean_and_fenced():
     assert recommend._parse('```json\n[{"title": "Moon"}]\n```') == [{"title": "Moon"}]
 
 
-@pytest.mark.parametrize("reply", ["Sure! Here are five films.", '{"title": "Moon"}', '[1, 2]'])
+@pytest.mark.parametrize("reply", ["Sure! Here are five films.", '{"title": "Moon"}', '[1, 2]',
+                                   '[{"title": 42}]'])
 def test_parse_rejects_bad_replies(reply):
     with pytest.raises(recommend.RecommendError):
         recommend._parse(reply)

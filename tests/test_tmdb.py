@@ -1,8 +1,4 @@
-"""P2 acceptance tests. Run explicitly, then keep them as regression tests.
-
-python -m pytest learning_tests/test_p2_search.py
-Do not change expected values just to obtain a pass.
-"""
+"""Tests for tmdb.search_movies against a fake TMDb response (_get is replaced)."""
 import pytest
 import tmdb
 

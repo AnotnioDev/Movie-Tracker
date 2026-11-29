@@ -2,6 +2,7 @@
 {% block title %}My Movies | Movie Tracker{% endblock %}
 {% block content %}
 <h1>My Movies</h1>
+{% if message %}<p class="message error">{{ message }}</p>{% endif %}
 <form action="/my-movies" method="get" class="filter-form">
   <label for="status">Show</label>
   <select id="status" name="status">

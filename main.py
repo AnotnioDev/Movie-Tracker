@@ -28,7 +28,7 @@ app = FastAPI(title="Movie Tracker", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 def render(request, name, status_code=200, **context):
-    """The renderer used by the Week 2 booklet and subsequent routes."""
+    """Build a page from a template, adding the data mode for the shared layout."""
     context.setdefault("data_mode", data_mode())
     return templates.TemplateResponse(
         request=request, name=name, context=context, status_code=status_code,
@@ -37,11 +37,22 @@ def render(request, name, status_code=200, **context):
 
 def load_movie(tmdb_id):
     """Get a movie from our database if saved, otherwise from TMDb."""
-    return db.get_saved_movie(tmdb_id) or tmdb.get_movie(tmdb_id)
+    saved = db.get_saved_movie(tmdb_id)
+    if saved:
+        return dict(saved, genres=db.get_movie_genres(tmdb_id), runtime=None)
+    return tmdb.get_movie(tmdb_id)
+
+
+def tmdb_error_page(request, exc):
+    """The page for a TMDb failure: 404 for an unknown movie, otherwise 503."""
+    if exc.status == 404:
+        return render(request, "404.html", status_code=404)
+    return render(request, "search.html", status_code=503, query="", results=[], error=str(exc))
 
 
 @app.get("/")
 def index(request: Request):
+    """Home page with the search form."""
     return render(request, "index.html")
 
 @app.get("/search")
@@ -56,23 +67,19 @@ def search(request: Request, q: str = ""):
 
 @app.get("/about")
 def about(request: Request):
+    """About page: data credits and how the app uses your data."""
     return render(request, "about.html")
 
 
 @app.get("/movie/{tmdb_id}")
 def movie_detail(request: Request, tmdb_id: int):
     """Detail page for one movie. Saved movies come from the database, others from TMDb."""
-    saved = db.get_saved_movie(tmdb_id)
-    if saved:
-        movie = dict(saved, genres=db.get_movie_genres(tmdb_id), runtime=None)
-        return render(request, "movie.html", movie=movie, saved=saved, message=None)
     try:
-        movie = tmdb.get_movie(tmdb_id)
+        movie = load_movie(tmdb_id)
     except TmdbError as exc:
-        if exc.status == 404:
-            return render(request, "404.html", status_code=404)
-        return render(request, "search.html", status_code=503, query="", results=[], error=str(exc))
-    return render(request, "movie.html", movie=movie, saved=None, message=None)
+        return tmdb_error_page(request, exc)
+    return render(request, "movie.html", movie=movie, saved=db.get_saved_movie(tmdb_id),
+                  message=None)
 
 
 @app.exception_handler(404)
@@ -89,9 +96,12 @@ def my_movies(request: Request, status: str = "", sort: str = "title"):
 
 
 @app.post("/movies/{tmdb_id}/save")
-def save(tmdb_id: int):
+def save(request: Request, tmdb_id: int):
     """Save a movie (and its genres) then go to My Movies."""
-    movie = tmdb.get_movie(tmdb_id)
+    try:
+        movie = tmdb.get_movie(tmdb_id)
+    except TmdbError as exc:
+        return tmdb_error_page(request, exc)
     db.save_movie(movie)
     db.save_genres(tmdb_id, movie["genres"])
     return RedirectResponse("/my-movies", status_code=303)
@@ -100,11 +110,14 @@ def save(tmdb_id: int):
 @app.post("/movies/{tmdb_id}/rate")
 def rate(request: Request, tmdb_id: int, stars: str = Form(""), review: str = Form("")):
     """Rate a movie 1 to 5. Bad input re-shows the detail page with a message."""
-    movie = load_movie(tmdb_id)
     try:
+        movie = load_movie(tmdb_id)
+    except TmdbError as exc:
+        return tmdb_error_page(request, exc)
+    try:
+        db.check_stars(stars)
         db.save_movie(movie)
-        if "genres" in movie:
-            db.save_genres(tmdb_id, movie["genres"])
+        db.save_genres(tmdb_id, movie["genres"])
         db.set_rating(tmdb_id, stars, review)
     except ValueError as exc:
         return render(request, "movie.html", status_code=400, movie=movie,
@@ -128,9 +141,13 @@ def stats(request: Request):
 
 
 @app.post("/movies/{tmdb_id}/status")
-def set_status(tmdb_id: int, status: str = Form("")):
-    """Switch between watchlist and watched."""
-    db.set_status(tmdb_id, status)
+def set_status(request: Request, tmdb_id: int, status: str = Form("")):
+    """Switch between watchlist and watched. Any other status re-shows the list with a message."""
+    try:
+        db.set_status(tmdb_id, status)
+    except ValueError as exc:
+        return render(request, "my_movies.html", status_code=400, movies=db.get_saved_movies(),
+                      status="", sort="title", message=str(exc))
     return RedirectResponse("/my-movies", status_code=303)
 
 

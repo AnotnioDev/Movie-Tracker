@@ -9,6 +9,7 @@
 </form>
 
 {% if error %}<p class="message error">{{ error }}</p>{% endif %}
+{% if recs %}<p class="mode-note">Last refreshed {{ recs[0].created_at }} UTC.</p>{% endif %}
 {% if not recs and not error %}
   <p class="message">No recommendations yet.</p>
 {% endif %}

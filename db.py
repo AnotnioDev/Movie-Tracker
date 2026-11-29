@@ -76,14 +76,20 @@ def get_saved_movie(tmdb_id):
     return dict(row) if row else None
 
 
-def set_rating(tmdb_id, stars, review):
-    """Store a 1 to 5 star rating. Raises ValueError for anything else."""
+def check_stars(stars):
+    """Return stars as a whole number from 1 to 5. Raises ValueError for anything else."""
     try:
         stars = int(stars)
     except (TypeError, ValueError):
         raise ValueError("Stars must be a whole number from 1 to 5.")
     if not 1 <= stars <= 5:
         raise ValueError("Stars must be from 1 to 5.")
+    return stars
+
+
+def set_rating(tmdb_id, stars, review):
+    """Store a 1 to 5 star rating. Raises ValueError for anything else."""
+    stars = check_stars(stars)
     with connection() as conn:
         conn.execute(
             "INSERT OR REPLACE INTO ratings (tmdb_id, stars, review) VALUES (?, ?, ?)",

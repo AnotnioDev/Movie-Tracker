@@ -147,3 +147,40 @@ def test_saved_movie_page_uses_database_not_tmdb(client, monkeypatch):
 def test_rating_an_unsaved_movie_stores_its_genres(client):
     client.post("/movies/679/rate", data={"stars": "4"})
     assert {g["name"] for g in db.get_movie_genres(679)} == {"Action", "Science Fiction"}
+
+
+def test_bad_rating_on_unsaved_movie_stores_nothing(client):
+    response = client.post("/movies/679/rate", data={"stars": "7"})
+    assert response.status_code == 400
+    assert db.get_saved_movie(679) is None
+
+
+def test_save_and_rate_unknown_movie_give_404_page(client):
+    for path, data in (("/movies/999999/save", None), ("/movies/999999/rate", {"stars": "3"})):
+        response = client.post(path, data=data)
+        assert response.status_code == 404
+        assert "Page not found" in response.text
+
+
+def test_save_when_tmdb_down_gives_message(client, monkeypatch):
+    def fail(*args, **kwargs):
+        raise TmdbError("The movie service could not be reached.")
+    monkeypatch.setattr(tmdb, "_get", fail)
+    response = client.post("/movies/348/save")
+    assert response.status_code == 503
+    assert "could not be reached" in response.text
+
+
+def test_unknown_status_gives_message_not_500(client):
+    client.post("/movies/348/save")
+    response = client.post("/movies/348/status", data={"status": "seen"})
+    assert response.status_code == 400
+    assert "watchlist" in response.text and "watched" in response.text
+    assert db.get_saved_movie(348)["status"] == "watchlist"
+
+
+def test_rejected_rating_on_saved_movie_keeps_genres(client):
+    client.post("/movies/348/save")
+    response = client.post("/movies/348/rate", data={"stars": "9"})
+    assert response.status_code == 400
+    assert "Horror" in response.text

@@ -51,7 +51,8 @@ def _parse(text):
         data = json.loads(cleaned)
     except json.JSONDecodeError as exc:
         raise RecommendError("The model did not reply with valid JSON.") from exc
-    if not isinstance(data, list) or not all(isinstance(item, dict) and "title" in item
+    if not isinstance(data, list) or not all(isinstance(item, dict)
+                                             and isinstance(item.get("title"), str)
                                              for item in data):
         raise RecommendError("The model's JSON was not a list of movies.")
     return data
