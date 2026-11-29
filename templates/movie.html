@@ -23,7 +23,8 @@
     {% if saved %}
       <p class="message">Saved to your list as <strong>{{ saved.status }}</strong>.
         {% if saved.stars %}You rated it
-          <span class="stars">{{ "★" * saved.stars }}</span>{% endif %}
+          <span class="stars" aria-hidden="true">{{ "★" * saved.stars }}</span>
+          <span class="visually-hidden">{{ saved.stars }} out of 5 stars</span>{% endif %}
       </p>
     {% else %}
       <form action="/movies/{{ movie.tmdb_id }}/save" method="post">

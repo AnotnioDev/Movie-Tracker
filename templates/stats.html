@@ -19,7 +19,8 @@
   <tbody>
     {% for m in top %}
       <tr><td><a href="/movie/{{ m.tmdb_id }}">{{ m.title }}</a></td><td>{{ m.year }}</td>
-          <td class="stars">{{ "★" * m.stars }}</td></tr>
+          <td class="stars"><span aria-hidden="true">{{ "★" * m.stars }}</span>
+            <span class="visually-hidden">{{ m.stars }} out of 5 stars</span></td></tr>
     {% endfor %}
   </tbody>
 </table>

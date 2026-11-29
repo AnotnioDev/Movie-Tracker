@@ -6,13 +6,15 @@
   --pale: #e8f0f6;
   --line: #90b6d4;
   --error: #a50d12;
-  --star: #c2570c;
+  --star: #a14a0a;
 }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--text); background: #fff;
   font-family: "Avenir Next", system-ui, sans-serif; line-height: 1.6; }
 a { color: var(--blue); text-underline-offset: .18em; }
-:focus-visible { outline: 3px solid #f07420; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--star); outline-offset: 4px; }
+.site-header :focus-visible { outline-color: #f07420; }
+.visually-hidden { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .site-header { background: var(--navy); color: #fff; padding: 1rem 5%;
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 1rem; }
@@ -78,11 +80,11 @@ button.danger:hover { background: #7a090d; }
 .rate-form { margin-top: 1.5rem; }
 .rate-form textarea { display: block; width: 100%; margin-bottom: .8rem; }
 .star-rating { display: inline-flex; flex-direction: row-reverse; gap: .2rem; margin-bottom: .8rem; }
-.star-rating input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.star-rating label { font-size: 2rem; line-height: 1; color: #b8b8b8; cursor: pointer; margin: 0; }
+.star-rating input { position: absolute; left: -9999px; }
+.star-rating label { font-size: 2rem; line-height: 1; color: #767676; cursor: pointer; margin: 0; }
 .star-rating label:hover, .star-rating label:hover ~ label,
 .star-rating input:checked ~ label { color: var(--star); }
-.star-rating input:focus-visible + label { outline: 3px solid #f07420; outline-offset: 2px; }
+.star-rating input:focus-visible + label { outline: 3px solid var(--navy); outline-offset: 2px; }
 @media (max-width: 600px) {
   .search-controls { flex-wrap: wrap; }
   .search-controls input { flex-basis: 100%; }
