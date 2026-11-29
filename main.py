@@ -1,4 +1,5 @@
 """Movie Tracker routes. Run: python -m uvicorn main:app --reload"""
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import RedirectResponse
@@ -10,6 +11,10 @@ import db
 import recommend
 import tmdb
 from tmdb import TmdbError
+
+logging.basicConfig(filename="app.log", level=logging.WARNING,
+                    format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("tracker")
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
@@ -159,3 +164,16 @@ def recommend_refresh(request: Request):
                       error=str(exc))
     db.cache_recommendations([add_poster(rec) for rec in recs])
     return RedirectResponse("/recommend", status_code=303)
+
+
+@app.get("/api/movies")
+def api_movies():
+    """JSON version of the saved list, for other programs (and for testing)."""
+    return db.get_saved_movies()
+
+
+@app.exception_handler(500)
+def server_error(request: Request, exc):
+    """Friendly page when something in our code breaks. The detail goes to app.log."""
+    log.error("500 on %s: %r", request.url.path, exc)
+    return render(request, "500.html", status_code=500)
