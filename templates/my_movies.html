@@ -1,68 +1,77 @@
 {% extends "base.html" %}
+{% from "_macros.html" import poster, stars %}
 {% block title %}My Movies | Movie Tracker{% endblock %}
 {% block content %}
-<h1>My Movies</h1>
-{% if message %}<p class="message error">{{ message }}</p>{% endif %}
-<form action="/my-movies" method="get" class="filter-form">
-  <label for="status">Show</label>
-  <select id="status" name="status">
-    <option value="" {% if not status %}selected{% endif %}>All</option>
-    <option value="watchlist"
-      {% if status == "watchlist" %}selected{% endif %}>Watchlist</option>
-    <option value="watched"
-      {% if status == "watched" %}selected{% endif %}>Watched</option>
-  </select>
-  <label for="sort">Sort by</label>
-  <select id="sort" name="sort">
-    <option value="title" {% if sort == "title" %}selected{% endif %}>Title</option>
-    <option value="year" {% if sort == "year" %}selected{% endif %}>Year</option>
-    <option value="rating" {% if sort == "rating" %}selected{% endif %}>Rating</option>
-    <option value="saved"
-      {% if sort == "saved" %}selected{% endif %}>Recently saved</option>
-  </select>
-  <button type="submit">Apply</button>
-</form>
+<header class="page-head page-head-split">
+  <div>
+    <h1 class="display">My Movies</h1>
+    <p class="page-lede">Your ticket stubs. Watched films get torn.</p>
+  </div>
+  <a class="btn btn-ghost" href="/pick">Pick tonight’s film</a>
+</header>
+
+{% if message %}<p class="notice notice-error" role="alert">{{ message }}</p>{% endif %}
+
+<div class="toolbar">
+  <div class="toolbar-group">
+    <span class="toolbar-label" id="show-label">Show</span>
+    <nav class="segmented" aria-labelledby="show-label">
+      {%- for value, label in [("", "All"), ("watchlist", "Watchlist"), ("watched", "Watched")] %}
+      <a href="/my-movies?status={{ value }}&amp;sort={{ sort }}"{% if status == value %} aria-current="true"{% endif %}>{{ label }}</a>
+      {%- endfor %}
+    </nav>
+  </div>
+  <div class="toolbar-group">
+    <span class="toolbar-label" id="sort-label">Sort by</span>
+    <nav class="segmented" aria-labelledby="sort-label">
+      {%- for value, label in [("title", "Title"), ("year", "Year"), ("rating", "Rating"), ("saved", "Recently saved")] %}
+      <a href="/my-movies?status={{ status }}&amp;sort={{ value }}"{% if sort == value %} aria-current="true"{% endif %}>{{ label }}</a>
+      {%- endfor %}
+    </nav>
+  </div>
+</div>
+
 {% if not movies %}
-  <p class="message">Nothing here yet.
-    <a href="/search">Search</a> for a movie and save it.</p>
-{% endif %}
-<ul class="movie-list">
+  <p class="notice">
+    {% if status == "watched" %}Nothing marked as watched yet. Press Mark as watched on a film in <a href="/my-movies">All</a>.
+    {% elif status == "watchlist" %}Your watchlist is empty. <a href="/search">Search for a film</a> and save it.
+    {% else %}Nothing saved yet. <a href="/search">Search for a film</a> and press Save to My Movies.{% endif %}
+  </p>
+{% else %}
+<ul class="tickets">
   {% for movie in movies %}
-    <li class="movie-row">
-      <a href="/movie/{{ movie.tmdb_id }}" class="movie-row-poster">
-        {% if movie.poster_url %}
-          <img src="{{ movie.poster_url }}" alt="Poster for {{ movie.title }}">
-        {% else %}
-          <div class="poster-placeholder">No poster</div>
-        {% endif %}
+  <li class="ticket{% if movie.status == 'watched' %} is-torn{% endif %}">
+    <div class="ticket-main">
+      <a class="ticket-poster" href="/movie/{{ movie.tmdb_id }}" tabindex="-1" aria-hidden="true">
+        {{ poster(movie.title, movie.poster_url, movie.year, vt="poster-" ~ movie.tmdb_id) }}
       </a>
-      <div class="movie-row-body">
-        <h2><a href="/movie/{{ movie.tmdb_id }}">{{ movie.title }}</a>
-          <span class="poster-year">{{ movie.year }}</span></h2>
-        <p class="stars">
-          {% if movie.stars %}
-            <span aria-hidden="true">{{ "★" * movie.stars }}{{ "☆" * (5 - movie.stars) }}</span>
-            <span class="visually-hidden">{{ movie.stars }} out of 5 stars</span>
-          {% else %}Not rated yet{% endif %}
-        </p>
-        {% if movie.review %}<p class="review">{{ movie.review }}</p>{% endif %}
-        <div class="row-actions">
+      <div class="ticket-body">
+        <h2 class="ticket-title"><a href="/movie/{{ movie.tmdb_id }}">{{ movie.title }}</a></h2>
+        {% if movie.year %}<p class="ticket-year">{{ movie.year }}</p>{% endif %}
+        {% if movie.review %}<blockquote class="ticket-review">{{ movie.review }}</blockquote>{% endif %}
+        <div class="ticket-actions">
           <form action="/movies/{{ movie.tmdb_id }}/status" method="post">
             {% if movie.status == "watched" %}
               <input type="hidden" name="status" value="watchlist">
-              <button type="submit" class="secondary">Move to watchlist</button>
+              <button type="submit" class="btn btn-ink btn-small">Move to watchlist</button>
             {% else %}
               <input type="hidden" name="status" value="watched">
-              <button type="submit" class="secondary">Mark as watched</button>
+              <button type="submit" class="btn btn-ink btn-small">Mark as watched</button>
             {% endif %}
           </form>
           <form action="/movies/{{ movie.tmdb_id }}/delete" method="post"
                 onsubmit="return confirm('Remove {{ movie.title }} from your list?');">
-            <button type="submit" class="danger">Delete</button>
+            <button type="submit" class="btn btn-ink-line btn-small">Delete</button>
           </form>
         </div>
       </div>
-    </li>
+    </div>
+    <div class="ticket-stub">
+      <span class="stub-status">{% if movie.status == "watched" %}Watched{% else %}To watch{% endif %}</span>
+      {% if movie.stars %}{{ stars(movie.stars) }}{% else %}<span class="stub-note">Not rated</span>{% endif %}
+    </div>
+  </li>
   {% endfor %}
 </ul>
+{% endif %}
 {% endblock %}

@@ -1,30 +1,47 @@
+{% from "_macros.html" import ticket_icon %}
 <!doctype html>
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}Movie Tracker{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
   <link rel="manifest" href="{{ url_for('static', path='/manifest.json') }}">
-  <meta name="theme-color" content="#001844">
+  <meta name="theme-color" content="#16101e">
   <link rel="icon" href="{{ url_for('static', path='/icons/icon-192.png') }}">
+  <script src="{{ url_for('static', path='/app.js') }}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="/">Movie Tracker</a>
-    <nav aria-label="Main navigation">
-      <a href="/search">Search</a><a href="/my-movies">My Movies</a><a href="/stats">Stats</a><a href="/recommend">Recommend</a><a href="/about">About</a>
+    <a class="brand" href="/" translate="no">{{ ticket_icon() }}<span>Movie Tracker</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      {%- for href, label in [("/search", "Search"), ("/my-movies", "My Movies"), ("/crates", "Crates"), ("/stats", "Stats"), ("/recommend", "Recommend"), ("/about", "About")] %}
+      <a href="{{ href }}"{% if request.url.path.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>
+      {%- endfor %}
     </nav>
+    {% if tickets is not none %}
+    <a class="ticket-chip" href="/crates" aria-label="{{ tickets }} tickets. Open crates.">
+      {{ ticket_icon() }}<span class="ticket-count">{{ tickets }}</span>
+    </a>
+    {% endif %}
   </header>
-  <main id="main" class="container" tabindex="-1">
+  <main id="main" class="page" tabindex="-1">
     {% if data_mode == 'demo' %}
-      <p class="mode-note">Demo catalogue: three sample films. No live movie data.</p>
+      <p class="mode-note">Demo catalogue: three sample films, no live movie data.</p>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <p>Year 12 Software Engineering project. <a href="/about">Data and credits</a></p>
+    <p>Movie Tracker, a Year 12 Software Engineering project. <a href="/about">Data and credits</a></p>
+    <p class="shortcut-hint">Press <kbd>/</kbd> to search from anywhere.</p>
   </footer>
+  <div class="toast-region" role="status" aria-live="polite">
+    {% if toast %}<p class="toast">{{ toast }}</p>{% endif %}
+  </div>
 </body>
 </html>

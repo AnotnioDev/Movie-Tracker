@@ -1,0 +1,20 @@
+{% macro poster(title, url, year="", alt="", vt="") -%}
+<span class="poster-frame"{% if vt %} style="view-transition-name: {{ vt }}"{% endif %}>
+  {%- if url %}
+  <img class="poster-img" src="{{ url }}" alt="{{ alt }}" width="342" height="513" loading="lazy" decoding="async">
+  {%- else %}
+  <span class="title-card" aria-hidden="true">
+    <span class="title-card-text">{{ title }}</span>
+    {%- if year %}<span class="title-card-year">{{ year }}</span>{% endif %}
+  </span>
+  {%- endif %}
+</span>
+{%- endmacro %}
+
+{% macro stars(n) -%}
+<span class="stars"><span aria-hidden="true">{{ "★" * n }}<span class="stars-off">{{ "★" * (5 - n) }}</span></span><span class="visually-hidden">{{ n }} out of 5 stars</span></span>
+{%- endmacro %}
+
+{% macro ticket_icon() -%}
+<svg class="ticket-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6V7Zm11 .5v1.6h1.4V7.5H14Zm0 3.7v1.6h1.4v-1.6H14Zm0 3.7v1.6h1.4v-1.6H14Z"/></svg>
+{%- endmacro %}

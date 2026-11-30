@@ -1,27 +1,37 @@
 {% extends "base.html" %}
 {% block title %}About | Movie Tracker{% endblock %}
 {% block content %}
-<h1>About Movie Tracker</h1>
-<p>Movie Tracker lets you search for films, save them to a watchlist, mark them
-   as watched, rate and review them, see statistics about what you have saved,
-   and get recommendations based on your ratings. It can be installed as an app
-   from Chrome.</p>
+<header class="page-head">
+  <h1 class="display">About</h1>
+</header>
+<div class="prose">
+  <p class="prose-lede">Movie Tracker lets you search for films, save them to a watchlist, mark them
+     as watched, rate and review them, see statistics about what you have saved,
+     and get recommendations based on your ratings. It can be installed as an app
+     from Chrome.</p>
 
-<h2>Movie data</h2>
-{% if data_mode == 'demo' %}
-  <p>Demo mode uses a fixed local sample of three films. It does not contact TMDb.</p>
-{% else %}
-  <p>Film details and posters come from The Movie Database (TMDb).</p>
-  <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-  <p><a href="https://www.themoviedb.org/">The Movie Database</a></p>
-  <img class="tmdb-logo" src="/static/tmdb-logo.svg" alt="TMDB">
-{% endif %}
+  <h2>Movie data</h2>
+  {% if data_mode == 'demo' %}
+    <p>Demo mode uses a fixed local sample of three films. It does not contact TMDb.</p>
+  {% else %}
+    <p>Film details and posters come from The Movie Database (TMDb).</p>
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    <p><a href="https://www.themoviedb.org/">The Movie Database</a></p>
+    <img class="tmdb-logo" src="/static/tmdb-logo.svg" alt="TMDB">
+  {% endif %}
 
-<h2>Your data</h2>
-<p>Your saved films, ratings and reviews are stored in a database on this
-   computer only. There are no accounts and nothing is shared publicly.</p>
-<p>When you press <strong>Refresh recommendations</strong>, the titles, years,
-   star ratings and reviews of the films you have rated are sent to OpenAI to
-   produce suggestions. Nothing is sent when you only open the page. Do not put
-   personal information in your reviews.</p>
+  <h2>Tickets and crates</h2>
+  <p>You earn tickets by using the app: {{ earn.save }} for saving a film, {{ earn.rating }} for
+     rating one and {{ earn.watched }} for marking one as watched, plus {{ earn.start }} to start.
+     Spend {{ cost }} tickets to open a crate and win a random film card for your collection.
+     The odds are shown on the Crates page. Tickets have no money value and can’t be bought.</p>
+
+  <h2>Your data</h2>
+  <p>Your saved films, ratings and reviews are stored in a database on this
+     computer only. There are no accounts and nothing is shared publicly.</p>
+  <p>When you press <strong>Refresh recommendations</strong>, the titles, years,
+     star ratings and reviews of the films you have rated are sent to OpenAI to
+     produce suggestions. Nothing is sent when you only open the page. Do not put
+     personal information in your reviews.</p>
+</div>
 {% endblock %}

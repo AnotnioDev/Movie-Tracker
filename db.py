@@ -206,3 +206,54 @@ def get_movie_genres(tmdb_id):
             "WHERE mg.tmdb_id = ? ORDER BY g.name",
             (tmdb_id,),
         ))
+
+
+def ticket_balance(earn):
+    """Tickets earned from saving, rating and watching films, minus tickets spent on crates."""
+    with connection() as conn:
+        return conn.execute(
+            "SELECT ? + ? * (SELECT COUNT(*) FROM movies) "
+            "+ ? * (SELECT COUNT(*) FROM ratings) "
+            "+ ? * (SELECT COUNT(*) FROM movies WHERE status = 'watched') "
+            "- (SELECT COALESCE(SUM(cost), 0) FROM crate_openings)",
+            (earn["start"], earn["save"], earn["rating"], earn["watched"]),
+        ).fetchone()[0]
+
+
+def record_opening(movie, rarity, cost):
+    """Store a crate opening and return its id."""
+    with connection() as conn:
+        cursor = conn.execute(
+            "INSERT INTO crate_openings (tmdb_id, title, year, poster_url, rarity, cost) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (movie["tmdb_id"], movie["title"], movie.get("year", ""),
+             movie.get("poster_url"), rarity, cost),
+        )
+        return cursor.lastrowid
+
+
+def get_opening(opening_id):
+    """One crate opening as a dict, or None."""
+    with connection() as conn:
+        row = conn.execute("SELECT * FROM crate_openings WHERE id = ?", (opening_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def get_collection():
+    """Every film won from crates, one card per film and rarity, rarest first."""
+    with connection() as conn:
+        return _rows(conn.execute(
+            "SELECT tmdb_id, title, year, poster_url, rarity, COUNT(*) AS copies "
+            "FROM crate_openings GROUP BY tmdb_id, rarity "
+            "ORDER BY CASE rarity WHEN 'legendary' THEN 0 WHEN 'epic' THEN 1 "
+            "WHEN 'rare' THEN 2 ELSE 3 END, title COLLATE NOCASE"
+        ))
+
+
+def random_watchlist_movie():
+    """A random film from the watchlist, or None if it is empty."""
+    with connection() as conn:
+        row = conn.execute(
+            "SELECT * FROM movies WHERE status = 'watchlist' ORDER BY RANDOM() LIMIT 1"
+        ).fetchone()
+    return dict(row) if row else None

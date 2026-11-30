@@ -1,51 +1,52 @@
 {% extends "base.html" %}
+{% from "_macros.html" import poster, stars %}
 {% block title %}{{ movie.title }} | Movie Tracker{% endblock %}
 {% block content %}
-<article class="movie-detail">
-  <div class="movie-poster">
-    {% if movie.poster_url %}
-      <img src="{{ movie.poster_url }}" alt="Poster for {{ movie.title }}">
-    {% else %}
-      <div class="poster-placeholder">No poster</div>
-    {% endif %}
+<article class="feature"{% if movie.poster_url %} style="--backdrop: url('{{ movie.poster_url }}')"{% endif %}>
+  <div class="feature-poster">
+    {{ poster(movie.title, movie.poster_url, movie.year, "Poster for " ~ movie.title, "poster-" ~ movie.tmdb_id) }}
   </div>
-  <div class="movie-info">
-    <h1>{{ movie.title }} <span class="poster-year">{{ movie.year }}</span></h1>
-    {% if movie.genres %}
-      <p class="genres">
-        {% for g in movie.genres %}<span class="tag">{{ g.name }}</span>{% endfor %}
-      </p>
-    {% endif %}
-    {% if movie.runtime %}<p>{{ movie.runtime }} minutes</p>{% endif %}
-    <p>{{ movie.overview or "No overview available." }}</p>
-    {% if message %}<p class="message error">{{ message }}</p>{% endif %}
 
-    {% if saved %}
-      <p class="message">Saved to your list as <strong>{{ saved.status }}</strong>.
-        {% if saved.stars %}You rated it
-          <span class="stars" aria-hidden="true">{{ "★" * saved.stars }}</span>
-          <span class="visually-hidden">{{ saved.stars }} out of 5 stars</span>{% endif %}
-      </p>
-    {% else %}
-      <form action="/movies/{{ movie.tmdb_id }}/save" method="post">
-        <button type="submit">Save to My Movies</button>
-      </form>
-    {% endif %}
+  <div class="feature-body">
+    <h1 class="feature-title">{{ movie.title }}</h1>
+    <p class="feature-meta">
+      {% if movie.year %}<span class="meta-plain">{{ movie.year }}</span>{% endif %}
+      {% if movie.runtime %}<span class="meta-plain">{{ movie.runtime }} min</span>{% endif %}
+      {% for g in movie.genres %}<span class="tag">{{ g.name }}</span>{% endfor %}
+    </p>
+    <p class="feature-overview">{{ movie.overview or "No overview available." }}</p>
 
-    <form action="/movies/{{ movie.tmdb_id }}/rate" method="post" class="rate-form">
-      <fieldset>
-        <legend>Rate this movie</legend>
+    {% if message %}<p class="notice notice-error" role="alert">{{ message }}</p>{% endif %}
+
+    <div class="feature-actions">
+      {% if saved %}
+        <p class="saved-chip">
+          {% if saved.status == "watched" %}You’ve watched this{% else %}On your watchlist{% endif %}
+          {% if saved.stars %} {{ stars(saved.stars) }}{% endif %}
+        </p>
+        <a class="btn btn-ghost" href="/my-movies">Open My Movies</a>
+      {% else %}
+        <form action="/movies/{{ movie.tmdb_id }}/save" method="post">
+          <button type="submit" class="btn btn-marquee">Save to My Movies</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <form action="/movies/{{ movie.tmdb_id }}/rate" method="post" class="rate">
+      <fieldset class="rate-fieldset">
+        <legend class="rate-legend">{% if saved and saved.stars %}Your rating{% else %}Rate it{% endif %}</legend>
+        {% if not saved %}<p class="rate-hint">Rating a film also saves it to My Movies.</p>{% endif %}
         <div class="star-rating">
           {% for n in [5, 4, 3, 2, 1] %}
             <input type="radio" id="star{{ n }}" name="stars" value="{{ n }}"
                    {% if saved and saved.stars == n %}checked{% endif %}>
-            <label for="star{{ n }}" title="{{ n }} stars">★</label>
+            <label for="star{{ n }}"><span aria-hidden="true">★</span><span class="visually-hidden">{{ n }} {{ "star" if n == 1 else "stars" }}</span></label>
           {% endfor %}
         </div>
-        <label for="review">Short review (optional)</label>
-        <textarea id="review" name="review" rows="3">{{
+        <label for="review" class="field-label">Review <span class="optional">(optional)</span></label>
+        <textarea id="review" name="review" rows="3" placeholder="What stayed with you…">{{
           saved.review if saved and saved.review else "" }}</textarea>
-        <button type="submit">Save rating</button>
+        <div class="rate-submit"><button type="submit" class="btn btn-marquee">Save rating</button><span class="kbd-hint"><kbd>⌘</kbd>&nbsp;<kbd>Enter</kbd> also saves</span></div>
       </fieldset>
     </form>
   </div>

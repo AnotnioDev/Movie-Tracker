@@ -1,32 +1,36 @@
 {% extends "base.html" %}
+{% from "_macros.html" import poster %}
 {% block title %}Recommend | Movie Tracker{% endblock %}
 {% block content %}
-<h1>Recommendations</h1>
-<p>Based on the movies you have rated. Press refresh to ask the AI for a new set.</p>
+<header class="page-head page-head-split">
+  <div>
+    <h1 class="display">Recommended for you</h1>
+    <p class="page-lede">Five films picked from your ratings. Refreshing asks the AI for a new set.</p>
+  </div>
+  <form action="/recommend/refresh" method="post">
+    <button type="submit" class="btn btn-marquee" data-busy-label="Asking the AI…">Refresh recommendations</button>
+  </form>
+</header>
 
-<form action="/recommend/refresh" method="post">
-  <button type="submit">Refresh recommendations</button>
-</form>
-
-{% if error %}<p class="message error">{{ error }}</p>{% endif %}
-{% if recs %}<p class="mode-note">Last refreshed {{ recs[0].created_at }} UTC.</p>{% endif %}
+{% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
 {% if not recs and not error %}
-  <p class="message">No recommendations yet.</p>
+  <p class="notice">No recommendations yet. Rate a few films, then press Refresh recommendations.</p>
 {% endif %}
 
-<div class="poster-grid">
+{% if recs %}
+<ul class="recs">
   {% for rec in recs %}
-    <div class="poster-card">
-      {% if rec.tmdb_id %}<a href="/movie/{{ rec.tmdb_id }}">{% endif %}
-        {% if rec.poster_url %}
-          <img src="{{ rec.poster_url }}" alt="Poster for {{ rec.title }}">
-        {% else %}
-          <div class="poster-placeholder">No poster</div>
-        {% endif %}
-        <span class="poster-title">{{ rec.title }}</span>
-      {% if rec.tmdb_id %}</a>{% endif %}
-      <p class="reason">{{ rec.reason }}</p>
+  <li class="rec{% if loop.first %} rec-lead{% endif %}"{% if loop.first and rec.poster_url %} style="--backdrop: url('{{ rec.poster_url }}')"{% endif %}>
+    {% if rec.tmdb_id %}<a class="rec-poster" href="/movie/{{ rec.tmdb_id }}" tabindex="-1" aria-hidden="true">{% else %}<span class="rec-poster">{% endif %}
+      {{ poster(rec.title, rec.poster_url) }}
+    {% if rec.tmdb_id %}</a>{% else %}</span>{% endif %}
+    <div class="rec-body">
+      <h2 class="rec-title">{% if rec.tmdb_id %}<a href="/movie/{{ rec.tmdb_id }}">{{ rec.title }}</a>{% else %}{{ rec.title }}{% endif %}</h2>
+      <p class="rec-reason">{{ rec.reason }}</p>
     </div>
+  </li>
   {% endfor %}
-</div>
+</ul>
+<p class="fine-print">Last refreshed {{ recs[0].created_at }} UTC</p>
+{% endif %}
 {% endblock %}

@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Not found | Movie Tracker{% endblock %}
 {% block content %}
-<h1>Page not found</h1>
-<p>We could not find that page or movie. <a href="/">Go back home</a>
-or <a href="/search">try a search</a>.</p>
+<section class="lost">
+  <p class="lost-code" aria-hidden="true">404</p>
+  <h1 class="display">Page not found</h1>
+  <p class="page-lede">That page or film isn't here. <a href="/search">Search for a film</a>
+     or open <a href="/my-movies">My Movies</a>.</p>
+</section>
 {% endblock %}

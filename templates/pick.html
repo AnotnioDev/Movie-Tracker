@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import poster %}
+{% block title %}Tonight’s pick | Movie Tracker{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1 class="display">Tonight’s pick</h1>
+  <p class="page-lede">A random film from your watchlist. Don’t like it? Spin again.</p>
+</header>
+
+{% if not choice %}
+  <p class="notice">Your watchlist is empty. <a href="/search">Search for a film</a> and save it first.</p>
+{% else %}
+<section class="opening" aria-label="Tonight’s pick">
+  <div class="reel reel-posters" data-reel data-winner="{{ winner_at }}" data-reveal="pick-reveal">
+    <div class="reel-window">
+      <ul class="reel-track" aria-hidden="true">
+        {%- for movie in cards %}
+        <li class="reel-card">{{ poster(movie.title, movie.poster_url, movie.year) }}</li>
+        {%- endfor %}
+      </ul>
+      <div class="reel-marker" aria-hidden="true"></div>
+    </div>
+    <button type="button" class="btn btn-ghost btn-small reel-skip" data-reel-skip>Skip</button>
+  </div>
+
+  <div id="pick-reveal" class="reveal rarity-legendary">
+    <div class="reveal-art">
+      <a class="reveal-card" href="/movie/{{ choice.tmdb_id }}" data-tilt data-focus>
+        {{ poster(choice.title, choice.poster_url, choice.year, "Poster for " ~ choice.title, "poster-" ~ choice.tmdb_id) }}
+      </a>
+    </div>
+    <div class="reveal-text">
+      <p class="reveal-title">{{ choice.title }}</p>
+      {% if choice.year %}<p class="reveal-year">{{ choice.year }}</p>{% endif %}
+      {% if choice.overview %}<p class="reveal-overview">{{ choice.overview }}</p>{% endif %}
+      <div class="reveal-actions">
+        <a class="btn btn-marquee" href="/movie/{{ choice.tmdb_id }}">Open film</a>
+        <a class="btn btn-ghost" href="/pick">Spin again</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

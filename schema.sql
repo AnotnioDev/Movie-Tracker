@@ -34,3 +34,13 @@ CREATE TABLE IF NOT EXISTS recommendations (
     poster_url TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS crate_openings (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    tmdb_id    INTEGER NOT NULL,
+    title      TEXT NOT NULL,
+    year       TEXT,
+    poster_url TEXT,
+    rarity     TEXT NOT NULL CHECK (rarity IN ('common', 'rare', 'epic', 'legendary')),
+    cost       INTEGER NOT NULL CHECK (cost >= 0),
+    opened_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

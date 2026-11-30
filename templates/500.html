@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Something went wrong | Movie Tracker{% endblock %}
 {% block content %}
-<h1>Something went wrong</h1>
-<p>Sorry, the server hit an error. Check the terminal where uvicorn is running for details,
-   then <a href="/">go back home</a>.</p>
+<section class="lost">
+  <p class="lost-code" aria-hidden="true">500</p>
+  <h1 class="display">Something went wrong</h1>
+  <p class="page-lede">The server hit an error, and the details are in app.log.
+     Try again, or go back to <a href="/search">Search</a>.</p>
+</section>
 {% endblock %}

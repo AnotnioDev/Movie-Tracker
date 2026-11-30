@@ -1,53 +1,69 @@
 {% extends "base.html" %}
+{% from "_macros.html" import poster, stars %}
 {% block title %}Stats | Movie Tracker{% endblock %}
 {% block content %}
-<h1>Stats</h1>
+<header class="page-head">
+  <h1 class="display">Stats</h1>
+</header>
 
-<div class="stat-cards">
-  <div class="stat-card"><span class="stat-number">{{ summary.count }}</span> saved</div>
-  <div class="stat-card"><span class="stat-number">{{ summary.watched or 0 }}</span>
-    watched</div>
-  <div class="stat-card"><span class="stat-number">{{ summary.rated }}</span> rated</div>
-  <div class="stat-card"><span class="stat-number">{{ summary.average
-    if summary.average is not none else "-" }}</span> average stars</div>
+<dl class="scoreboard">
+  <div><dt>Saved</dt><dd data-count="{{ summary.count }}">{{ summary.count }}</dd></div>
+  <div><dt>Watched</dt><dd data-count="{{ summary.watched or 0 }}">{{ summary.watched or 0 }}</dd></div>
+  <div><dt>Rated</dt><dd data-count="{{ summary.rated }}">{{ summary.rated }}</dd></div>
+  <div class="is-average"><dt>Average rating</dt>
+    <dd>{% if summary.average is not none %}<span data-count="{{ summary.average }}">{{ summary.average }}</span><span class="dd-star" aria-hidden="true">★</span>{% else %}–{% endif %}</dd></div>
+</dl>
+
+<div class="stats-grid">
+  <section class="panel">
+    <h2 class="panel-title">Top rated</h2>
+    {% if top %}
+    <ol class="top-list">
+      {% for m in top %}
+      <li>
+        <a class="top-link" href="/movie/{{ m.tmdb_id }}">
+          <span class="top-thumb">{{ poster(m.title, m.poster_url) }}</span>
+          <span class="top-text"><span class="top-title">{{ m.title }}</span>
+          {% if m.year %}<span class="top-year">{{ m.year }}</span>{% endif %}</span>
+        </a>
+        {{ stars(m.stars) }}
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="notice">Rate a few films to see your top five.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">By genre</h2>
+    {% if by_genre %}
+    {% set most = by_genre[0].count %}
+    <ul class="bars">
+      {% for row in by_genre %}
+      <li>
+        <span class="bar-label">{{ row.name }}</span>
+        <span class="bar-track"><span class="bar-fill" style="--w: {{ row.count / most }}; --i: {{ loop.index0 }}"></span></span>
+        <span class="bar-value">{{ row.count }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="notice">Genres appear once you save a film.</p>{% endif %}
+  </section>
+
+  <section class="panel panel-wide">
+    <h2 class="panel-title">By release year</h2>
+    {% if by_year %}
+    {% set most_year = by_year|map(attribute="count")|max %}
+    <ul class="bars bars-year">
+      {% for row in by_year %}
+      <li>
+        <span class="bar-label">{{ row.year or "Unknown" }}</span>
+        <span class="bar-track"><span class="bar-fill" style="--w: {{ row.count / most_year }}; --i: {{ loop.index0 }}"></span></span>
+        <span class="bar-value">{{ row.count }}</span>
+        <span class="bar-note">{% if row.average is not none %}average {{ row.average }}★{% else %}not rated{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="notice">Save a few films to see them by year.</p>{% endif %}
+  </section>
 </div>
-
-<h2>Top rated</h2>
-{% if top %}
-<table>
-  <thead><tr><th>Title</th><th>Year</th><th>Stars</th></tr></thead>
-  <tbody>
-    {% for m in top %}
-      <tr><td><a href="/movie/{{ m.tmdb_id }}">{{ m.title }}</a></td><td>{{ m.year }}</td>
-          <td class="stars"><span aria-hidden="true">{{ "★" * m.stars }}</span>
-            <span class="visually-hidden">{{ m.stars }} out of 5 stars</span></td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}<p class="message">Rate some movies to see your top picks.</p>{% endif %}
-
-<h2>By year</h2>
-{% if by_year %}
-<table>
-  <thead><tr><th>Year</th><th>Movies</th><th>Average stars</th></tr></thead>
-  <tbody>
-    {% for row in by_year %}
-      <tr><td>{{ row.year or "Unknown" }}</td><td>{{ row.count }}</td>
-          <td>{{ row.average if row.average is not none else "-" }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}<p class="message">Save some movies first.</p>{% endif %}
-
-<h2>By genre</h2>
-{% if by_genre %}
-<table>
-  <thead><tr><th>Genre</th><th>Movies</th></tr></thead>
-  <tbody>
-    {% for row in by_genre %}
-      <tr><td>{{ row.name }}</td><td>{{ row.count }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}<p class="message">Genres appear once you have saved a movie.</p>{% endif %}
 {% endblock %}

@@ -1,34 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Search | Movie Tracker{% endblock %}
+{% from "_macros.html" import poster %}
+{% block title %}{% if query %}{{ query }} | {% endif %}Search | Movie Tracker{% endblock %}
 {% block content %}
-<h1>Search</h1>
-<form action="/search" method="get" class="search-form">
-  <label for="q">Movie title</label>
-  <div class="search-controls">
-    <input id="q" name="q" type="text" value="{{ query }}" required>
-    <button type="submit">Search</button>
-  </div>
-</form>
-{% if search_pending %}
-  <p>The search page is ready. Connect the helper in P3 to display results.</p>
-{% elif error %}
-  <p class="message error" role="status">{{ error }}</p>
-{% elif not query %}
-  <p>Enter a movie title to begin.</p>
-{% elif not results %}
-  <p>No movies matched “{{ query }}”. Try another title.</p>
-{% endif %}
-<div class="poster-grid">
-  {% for movie in results %}
-    <a class="poster-card" href="/movie/{{ movie.tmdb_id }}">
-      {% if movie.poster_url %}
-        <img src="{{ movie.poster_url }}" alt="" loading="lazy">
-      {% else %}
-        <span class="poster-placeholder">No poster available</span>
-      {% endif %}
-      <span class="poster-title">{{ movie.title }}</span>
-      <span class="poster-year">{{ movie.year }}</span>
-    </a>
-  {% endfor %}
+<section class="search-hero">
+  <h1 class="display search-title">Find a film</h1>
+  <form action="/search" method="get" class="search-bar" role="search">
+    <label for="q" class="visually-hidden">Movie title</label>
+    <input id="q" name="q" type="search" value="{{ query }}" placeholder="Try “Alien”…"
+           autocomplete="off" spellcheck="false" enterkeyhint="search" required>
+    <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    <button type="submit" class="btn btn-marquee">Search</button>
+  </form>
+  <p class="search-hint">Results appear as you type.</p>
+</section>
+
+<div id="results" class="results">
+  {% if error %}
+    <p class="notice notice-error" role="status">{{ error }}</p>
+  {% elif query and not results %}
+    <p class="notice" role="status">No films matched “{{ query }}”. Check the spelling or try fewer words.</p>
+  {% elif query %}
+    <p class="result-count" role="status">{{ results|length }} {{ "film" if results|length == 1 else "films" }} for “{{ query }}”</p>
+  {% endif %}
+
+  {% if results %}
+  <ul class="poster-grid">
+    {% for movie in results %}
+    <li>
+      <a class="poster" href="/movie/{{ movie.tmdb_id }}" data-tilt>
+        {{ poster(movie.title, movie.poster_url, movie.year, vt="poster-" ~ movie.tmdb_id) }}
+        <span class="poster-title">{{ movie.title }}</span>
+        {% if movie.year %}<span class="poster-year">{{ movie.year }}</span>{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
 </div>
 {% endblock %}
