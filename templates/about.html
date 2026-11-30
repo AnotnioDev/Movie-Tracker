@@ -1,19 +1,27 @@
 {% extends "base.html" %}
 {% block title %}About | Movie Tracker{% endblock %}
 {% block content %}
-<h1>About this project</h1>
-<p>This application is a learning project. Search, saved movies and other
-   features are introduced in stages.</p>
+<h1>About Movie Tracker</h1>
+<p>Movie Tracker lets you search for films, save them to a watchlist, mark them
+   as watched, rate and review them, see statistics about what you have saved,
+   and get recommendations based on your ratings. It can be installed as an app
+   from Chrome.</p>
+
 <h2>Movie data</h2>
 {% if data_mode == 'demo' %}
-  <p>Demo mode uses a fixed local sample of three films with short teaching
-     descriptions. It does not contact TMDb or check an API credential.</p>
+  <p>Demo mode uses a fixed local sample of three films. It does not contact TMDb.</p>
 {% else %}
+  <p>Film details and posters come from The Movie Database (TMDb).</p>
   <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
   <p><a href="https://www.themoviedb.org/">The Movie Database</a></p>
   <img class="tmdb-logo" src="/static/tmdb-logo.svg" alt="TMDB">
 {% endif %}
+
 <h2>Your data</h2>
-<p>Later lessons save your movie choices in a local SQLite database. This
-   starter has no accounts, public sharing or recommendation service.</p>
+<p>Your saved films, ratings and reviews are stored in a database on this
+   computer only. There are no accounts and nothing is shared publicly.</p>
+<p>When you press <strong>Refresh recommendations</strong>, the titles, years,
+   star ratings and reviews of the films you have rated are sent to OpenAI to
+   produce suggestions. Nothing is sent when you only open the page. Do not put
+   personal information in your reviews.</p>
 {% endblock %}

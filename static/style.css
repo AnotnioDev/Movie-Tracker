@@ -9,7 +9,7 @@
   --star: #a14a0a;
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--text); background: #fff;
+body { margin: 0; color: var(--text); background: #edfcff;
   font-family: "Avenir Next", system-ui, sans-serif; line-height: 1.6; }
 a { color: var(--blue); text-underline-offset: .18em; }
 :focus-visible { outline: 3px solid var(--star); outline-offset: 4px; }

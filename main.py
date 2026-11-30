@@ -51,9 +51,9 @@ def tmdb_error_page(request, exc):
 
 
 @app.get("/")
-def index(request: Request):
-    """Home page with the search form."""
-    return render(request, "index.html")
+def index():
+    """The search page is the start page."""
+    return RedirectResponse("/search", status_code=307)
 
 @app.get("/search")
 def search(request: Request, q: str = ""):
