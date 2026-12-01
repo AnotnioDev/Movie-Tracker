@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS movies (
     year TEXT,
     overview TEXT,
     poster_url TEXT,
+    runtime INTEGER,
     status TEXT NOT NULL DEFAULT 'watchlist'
         CHECK (status IN ('watchlist', 'watched')),
     saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -33,14 +34,4 @@ CREATE TABLE IF NOT EXISTS recommendations (
     tmdb_id    INTEGER,
     poster_url TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
-);
-CREATE TABLE IF NOT EXISTS crate_openings (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    tmdb_id    INTEGER NOT NULL,
-    title      TEXT NOT NULL,
-    year       TEXT,
-    poster_url TEXT,
-    rarity     TEXT NOT NULL CHECK (rarity IN ('common', 'rare', 'epic', 'legendary')),
-    cost       INTEGER NOT NULL CHECK (cost >= 0),
-    opened_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

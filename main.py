@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from settings import BASE_DIR, data_mode
-import crates
+import random
 import db
 import recommend
 import tmdb
@@ -20,12 +20,12 @@ log = logging.getLogger("tracker")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 TOASTS = {
-    "saved": "Saved to My Movies. +1 ticket",
+    "saved": "Saved to My Movies.",
     "already": "Already in My Movies.",
-    "saved_rated": "Saved and rated. +3 tickets",
-    "rated_new": "Rating saved. +2 tickets",
+    "saved_rated": "Saved and rated.",
+    "rated_new": "Rating saved.",
     "rated": "Rating updated.",
-    "watched": "Marked as watched. +3 tickets",
+    "watched": "Marked as watched.",
     "unwatched": "Moved back to your watchlist.",
     "deleted": "Removed from My Movies.",
     "recommended": "New recommendations are ready.",
@@ -43,10 +43,9 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 
 def render(request, name, status_code=200, **context):
-    """Build a page from a template, adding the data mode, ticket balance and any toast."""
+    """Build a page from a template, adding the data mode and any toast."""
     toast = request.cookies.get("toast")
     context.setdefault("data_mode", data_mode())
-    context.setdefault("tickets", db.ticket_balance(crates.EARN))
     context.setdefault("toast", TOASTS.get(toast))
     response = templates.TemplateResponse(
         request=request, name=name, context=context, status_code=status_code,
@@ -67,9 +66,23 @@ def redirect(url, toast=None):
 def load_movie(tmdb_id):
     """Get a movie from our database if saved, otherwise from TMDb."""
     saved = db.get_saved_movie(tmdb_id)
-    if saved:
-        return dict(saved, genres=db.get_movie_genres(tmdb_id), runtime=None)
-    return tmdb.get_movie(tmdb_id)
+    if not saved:
+        return tmdb.get_movie(tmdb_id)
+    movie = dict(saved, genres=db.get_movie_genres(tmdb_id))
+    if movie["runtime"] is None or not movie["genres"]:
+        fill_missing_details(movie)
+    return movie
+
+
+def fill_missing_details(movie):
+    """Fetch the runtime and genres once for a movie saved before they were stored."""
+    try:
+        fresh = tmdb.get_movie(movie["tmdb_id"])
+    except TmdbError:
+        return
+    db.set_runtime(movie["tmdb_id"], fresh["runtime"])
+    db.save_genres(movie["tmdb_id"], fresh["genres"])
+    movie.update(runtime=fresh["runtime"], genres=fresh["genres"])
 
 
 def tmdb_error_page(request, exc):
@@ -99,7 +112,7 @@ def search(request: Request, q: str = ""):
 @app.get("/about")
 def about(request: Request):
     """About page: data credits and how the app uses your data."""
-    return render(request, "about.html", earn=crates.EARN, cost=crates.COST)
+    return render(request, "about.html")
 
 
 @app.get("/movie/{tmdb_id}")
@@ -185,44 +198,20 @@ def set_status(request: Request, tmdb_id: int, status: str = Form("")):
     return redirect("/my-movies", "watched" if status == "watched" else "unwatched")
 
 
+def pick_reel(watchlist, choice, length=30, winner_at=25):
+    """A strip of random watchlist films for the spinning reel, landing on the chosen one."""
+    cards = [random.choice(watchlist) for _ in range(length)]
+    cards[winner_at] = choice
+    return cards, winner_at
+
+
 @app.get("/pick")
 def pick(request: Request):
     """Spin the watchlist and land on one film to watch tonight."""
     choice = db.random_watchlist_movie()
     watchlist = db.get_saved_movies(status="watchlist")
-    cards, winner_at = crates.pick_reel(watchlist, choice) if choice else ([], 0)
+    cards, winner_at = pick_reel(watchlist, choice) if choice else ([], 0)
     return render(request, "pick.html", choice=choice, cards=cards, winner_at=winner_at)
-
-
-def crates_view(request, opening=None, error=None, status_code=200):
-    """The crates page: balance, the last opening's reel, odds and the collection."""
-    cards, winner_at = crates.reel(opening) if opening else ([], 0)
-    return render(request, "crates.html", status_code=status_code, opening=opening,
-                  cards=cards, winner_at=winner_at, collection=db.get_collection(),
-                  cost=crates.COST, odds=crates.ODDS, earn=crates.EARN,
-                  pool_size=crates.pool_size(), error=error)
-
-
-@app.get("/crates")
-def crates_page(request: Request, opened: int = 0):
-    """Show the crates page, replaying the reel for one opening if its id is in the address."""
-    return crates_view(request, opening=db.get_opening(opened) if opened else None)
-
-
-@app.post("/crates/open")
-def open_crate(request: Request):
-    """Spend tickets on a crate: roll a film, fetch it from TMDb, record it, then show the reel."""
-    if db.ticket_balance(crates.EARN) < crates.COST:
-        return crates_view(request, status_code=400, error=(
-            f"You need {crates.COST} tickets to open a crate. "
-            "Save, rate or watch films to earn more."))
-    rarity, tmdb_id, _ = crates.roll()
-    try:
-        movie = tmdb.get_movie(tmdb_id)
-    except TmdbError as exc:
-        return crates_view(request, status_code=503, error=f"{exc} No tickets were spent.")
-    opening_id = db.record_opening(movie, rarity, crates.COST)
-    return RedirectResponse(f"/crates?opened={opening_id}", status_code=303)
 
 
 @app.get("/recommend")
@@ -272,4 +261,4 @@ def api_movies():
 def server_error(request: Request, exc):
     """Friendly page when something in our code breaks. The detail goes to app.log."""
     log.error("500 on %s: %r", request.url.path, exc)
-    return render(request, "500.html", status_code=500, tickets=None, toast=None)
+    return render(request, "500.html", status_code=500, toast=None)

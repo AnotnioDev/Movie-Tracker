@@ -11,7 +11,7 @@
   <p class="notice">Your watchlist is empty. <a href="/search">Search for a film</a> and save it first.</p>
 {% else %}
 <section class="opening" aria-label="Tonight’s pick">
-  <div class="reel reel-posters" data-reel data-winner="{{ winner_at }}" data-reveal="pick-reveal">
+  <div class="reel" data-reel data-winner="{{ winner_at }}" data-reveal="pick-reveal">
     <div class="reel-window">
       <ul class="reel-track" aria-hidden="true">
         {%- for movie in cards %}
@@ -23,7 +23,7 @@
     <button type="button" class="btn btn-ghost btn-small reel-skip" data-reel-skip>Skip</button>
   </div>
 
-  <div id="pick-reveal" class="reveal rarity-legendary">
+  <div id="pick-reveal" class="reveal">
     <div class="reveal-art">
       <a class="reveal-card" href="/movie/{{ choice.tmdb_id }}" data-tilt data-focus>
         {{ poster(choice.title, choice.poster_url, choice.year, "Poster for " ~ choice.title, "poster-" ~ choice.tmdb_id) }}

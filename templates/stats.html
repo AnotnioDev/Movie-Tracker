@@ -10,6 +10,7 @@
   <div><dt>Saved</dt><dd data-count="{{ summary.count }}">{{ summary.count }}</dd></div>
   <div><dt>Watched</dt><dd data-count="{{ summary.watched or 0 }}">{{ summary.watched or 0 }}</dd></div>
   <div><dt>Rated</dt><dd data-count="{{ summary.rated }}">{{ summary.rated }}</dd></div>
+  <div><dt>Hours watched</dt><dd>{% if summary.minutes_watched %}<span data-count="{{ (summary.minutes_watched / 60)|round(1) }}">{{ (summary.minutes_watched / 60)|round(1) }}</span>{% else %}0{% endif %}</dd></div>
   <div class="is-average"><dt>Average rating</dt>
     <dd>{% if summary.average is not none %}<span data-count="{{ summary.average }}">{{ summary.average }}</span><span class="dd-star" aria-hidden="true">★</span>{% else %}–{% endif %}</dd></div>
 </dl>

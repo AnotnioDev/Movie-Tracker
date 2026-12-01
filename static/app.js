@@ -15,7 +15,6 @@
       button.dataset.idleLabel = button.textContent;
       button.textContent = button.dataset.busyLabel;
     }
-    if (form.hasAttribute("data-crate-form")) document.querySelector(".crate")?.classList.add("is-opening");
   });
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
@@ -23,7 +22,6 @@
       button.removeAttribute("aria-busy");
       if (button.dataset.idleLabel) button.textContent = button.dataset.idleLabel;
     });
-    document.querySelector(".crate")?.classList.remove("is-opening");
   });
 
   /* Keyboard: "/" jumps to search, Cmd/Ctrl+Enter submits a textarea's form. */

@@ -20,15 +20,10 @@
   <header class="site-header">
     <a class="brand" href="/" translate="no">{{ ticket_icon() }}<span>Movie Tracker</span></a>
     <nav class="site-nav" aria-label="Main navigation">
-      {%- for href, label in [("/search", "Search"), ("/my-movies", "My Movies"), ("/crates", "Crates"), ("/stats", "Stats"), ("/recommend", "Recommend"), ("/about", "About")] %}
+      {%- for href, label in [("/search", "Search"), ("/my-movies", "My Movies"), ("/stats", "Stats"), ("/recommend", "Recommend"), ("/about", "About")] %}
       <a href="{{ href }}"{% if request.url.path.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>
       {%- endfor %}
     </nav>
-    {% if tickets is not none %}
-    <a class="ticket-chip" href="/crates" aria-label="{{ tickets }} tickets. Open crates.">
-      {{ ticket_icon() }}<span class="ticket-count">{{ tickets }}</span>
-    </a>
-    {% endif %}
   </header>
   <main id="main" class="page" tabindex="-1">
     {% if data_mode == 'demo' %}

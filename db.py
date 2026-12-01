@@ -29,10 +29,20 @@ def connection():
     finally:
         conn.close()
 
+COLUMNS_ADDED_LATER = [
+    ("movies", "runtime", "ALTER TABLE movies ADD COLUMN runtime INTEGER"),
+]
+
+
 def init_db():
-    """Create missing tables. This is not a migration system."""
+    """Create missing tables, then add any columns an older database file is missing."""
     with connection() as conn:
         conn.executescript((BASE_DIR / "schema.sql").read_text(encoding="utf-8"))
+        for table, column, statement in COLUMNS_ADDED_LATER:
+            existing = {row["name"] for row in
+                        conn.execute("SELECT name FROM pragma_table_info(?)", (table,))}
+            if column not in existing:
+                conn.execute(statement)
 
 
 def _rows(cursor):
@@ -41,14 +51,21 @@ def _rows(cursor):
 
 
 def save_movie(movie: dict):
-    """Save a movie to the watchlist. Saving twice is harmless (OR IGNORE)."""
+    """Save a movie to the watchlist. Saving twice keeps one row and fills in a missing runtime."""
     with connection() as conn:
         conn.execute(
-            "INSERT OR IGNORE INTO movies (tmdb_id, title, year, overview, poster_url) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO movies (tmdb_id, title, year, overview, poster_url, runtime) "
+            "VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(tmdb_id) DO UPDATE SET runtime = COALESCE(movies.runtime, excluded.runtime)",
             (movie["tmdb_id"], movie["title"], movie.get("year", ""),
-             movie.get("overview", ""), movie.get("poster_url")),
+             movie.get("overview", ""), movie.get("poster_url"), movie.get("runtime")),
         )
+
+
+def set_runtime(tmdb_id, runtime):
+    """Store a runtime fetched later for a movie saved before runtimes were kept."""
+    with connection() as conn:
+        conn.execute("UPDATE movies SET runtime = ? WHERE tmdb_id = ?", (runtime, tmdb_id))
 
 
 def get_saved_movies(status=None, sort="title"):
@@ -109,7 +126,8 @@ def stats_summary():
         row = conn.execute(
             "SELECT COUNT(m.tmdb_id) AS count, "
             "SUM(CASE WHEN m.status = 'watched' THEN 1 ELSE 0 END) AS watched, "
-            "COUNT(r.stars) AS rated, ROUND(AVG(r.stars), 1) AS average "
+            "COUNT(r.stars) AS rated, ROUND(AVG(r.stars), 1) AS average, "
+            "SUM(CASE WHEN m.status = 'watched' THEN m.runtime END) AS minutes_watched "
             "FROM movies m LEFT JOIN ratings r ON r.tmdb_id = m.tmdb_id"
         ).fetchone()
     return dict(row)
@@ -205,48 +223,6 @@ def get_movie_genres(tmdb_id):
             "JOIN movie_genres mg ON mg.genre_id = g.id "
             "WHERE mg.tmdb_id = ? ORDER BY g.name",
             (tmdb_id,),
-        ))
-
-
-def ticket_balance(earn):
-    """Tickets earned from saving, rating and watching films, minus tickets spent on crates."""
-    with connection() as conn:
-        return conn.execute(
-            "SELECT ? + ? * (SELECT COUNT(*) FROM movies) "
-            "+ ? * (SELECT COUNT(*) FROM ratings) "
-            "+ ? * (SELECT COUNT(*) FROM movies WHERE status = 'watched') "
-            "- (SELECT COALESCE(SUM(cost), 0) FROM crate_openings)",
-            (earn["start"], earn["save"], earn["rating"], earn["watched"]),
-        ).fetchone()[0]
-
-
-def record_opening(movie, rarity, cost):
-    """Store a crate opening and return its id."""
-    with connection() as conn:
-        cursor = conn.execute(
-            "INSERT INTO crate_openings (tmdb_id, title, year, poster_url, rarity, cost) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (movie["tmdb_id"], movie["title"], movie.get("year", ""),
-             movie.get("poster_url"), rarity, cost),
-        )
-        return cursor.lastrowid
-
-
-def get_opening(opening_id):
-    """One crate opening as a dict, or None."""
-    with connection() as conn:
-        row = conn.execute("SELECT * FROM crate_openings WHERE id = ?", (opening_id,)).fetchone()
-    return dict(row) if row else None
-
-
-def get_collection():
-    """Every film won from crates, one card per film and rarity, rarest first."""
-    with connection() as conn:
-        return _rows(conn.execute(
-            "SELECT tmdb_id, title, year, poster_url, rarity, COUNT(*) AS copies "
-            "FROM crate_openings GROUP BY tmdb_id, rarity "
-            "ORDER BY CASE rarity WHEN 'legendary' THEN 0 WHEN 'epic' THEN 1 "
-            "WHEN 'rare' THEN 2 ELSE 3 END, title COLLATE NOCASE"
         ))
 
 
