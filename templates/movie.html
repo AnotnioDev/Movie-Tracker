@@ -49,6 +49,12 @@
         <div class="rate-submit"><button type="submit" class="btn btn-marquee">Save rating</button><span class="kbd-hint"><kbd>⌘</kbd>&nbsp;<kbd>Enter</kbd> also saves</span></div>
       </fieldset>
     </form>
+    {% if saved and saved.stars %}
+    <form action="/movies/{{ movie.tmdb_id }}/rating/delete" method="post" class="remove-rating"
+          data-confirm="Remove your rating for {{ movie.title }}?" onsubmit="return confirm(this.dataset.confirm);">
+      <button type="submit" class="btn btn-ghost btn-small">Remove rating</button>
+    </form>
+    {% endif %}
   </div>
 </article>
 {% endblock %}

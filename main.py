@@ -28,6 +28,7 @@ TOASTS = {
     "watched": "Marked as watched.",
     "unwatched": "Moved back to your watchlist.",
     "deleted": "Removed from My Movies.",
+    "unrated": "Rating removed.",
     "recommended": "New recommendations are ready.",
 }
 
@@ -170,6 +171,13 @@ def rate(request: Request, tmdb_id: int, stars: str = Form(""), review: str = Fo
     if movie.get("stars"):
         return redirect("/my-movies", "rated")
     return redirect("/my-movies", "rated_new" if "status" in movie else "saved_rated")
+
+
+@app.post("/movies/{tmdb_id}/rating/delete")
+def delete_rating(tmdb_id: int):
+    """Remove a movie's rating and review, keeping the movie in My Movies."""
+    db.delete_rating(tmdb_id)
+    return redirect(f"/movie/{tmdb_id}", "unrated")
 
 
 @app.post("/movies/{tmdb_id}/delete")

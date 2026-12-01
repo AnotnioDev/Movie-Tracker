@@ -441,6 +441,7 @@ textarea:focus-visible { outline: 2px solid var(--marquee); outline-offset: 2px;
 .star-rating input:checked + label { animation: star-pop .45s var(--ease-spring); }
 @keyframes star-pop { 40% { transform: scale(1.35) rotate(12deg); } }
 .star-rating input:focus-visible + label { outline: 3px solid var(--screen); outline-offset: 2px; }
+.remove-rating { margin-top: 1rem; }
 .rate-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 
 .stars { color: var(--marquee); letter-spacing: .08em; white-space: nowrap; }

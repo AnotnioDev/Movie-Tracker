@@ -184,3 +184,20 @@ def test_rejected_rating_on_saved_movie_keeps_genres(client):
     response = client.post("/movies/348/rate", data={"stars": "9"})
     assert response.status_code == 400
     assert "Horror" in response.text
+
+
+def test_remove_rating_keeps_the_movie(client):
+    client.post("/movies/348/rate", data={"stars": "4", "review": "Tense"})
+    assert 'action="/movies/348/rating/delete"' in client.get("/movie/348").text
+    response = client.post("/movies/348/rating/delete", follow_redirects=False)
+    assert response.status_code == 303 and response.headers["location"] == "/movie/348"
+    movie = db.get_saved_movie(348)
+    assert movie is not None and movie["stars"] is None and movie["review"] is None
+    assert 'action="/movies/348/rating/delete"' not in client.get("/movie/348").text
+
+
+def test_confirm_text_survives_apostrophes(client):
+    db.save_movie({"tmdb_id": 424, "title": "Schindler's List"})
+    page = client.get("/my-movies").text
+    assert 'data-confirm="Remove Schindler&#39;s List from your list?"' in page
+    assert "confirm('Remove" not in page

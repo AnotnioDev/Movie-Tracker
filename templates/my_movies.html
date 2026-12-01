@@ -60,7 +60,7 @@
             {% endif %}
           </form>
           <form action="/movies/{{ movie.tmdb_id }}/delete" method="post"
-                onsubmit="return confirm('Remove {{ movie.title }} from your list?');">
+                data-confirm="Remove {{ movie.title }} from your list?" onsubmit="return confirm(this.dataset.confirm);">
             <button type="submit" class="btn btn-ink-line btn-small">Delete</button>
           </form>
         </div>

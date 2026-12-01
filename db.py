@@ -114,6 +114,12 @@ def set_rating(tmdb_id, stars, review):
         )
 
 
+def delete_rating(tmdb_id):
+    """Remove a movie's rating and review. The movie stays saved."""
+    with connection() as conn:
+        conn.execute("DELETE FROM ratings WHERE tmdb_id = ?", (tmdb_id,))
+
+
 def delete_movie(tmdb_id):
     """Remove a movie. Its rating goes too (ON DELETE CASCADE)."""
     with connection() as conn:
